@@ -107,7 +107,7 @@ Use **Minecraft 1.21.1** and **Java 21**. Install the matching loader build and 
 | Fabric API 0.116.17+1.21.1 | — |
 | Fabric Language Kotlin 1.13.7+kotlin.2.2.21+ | Kotlin for Forge 5.11.0+ |
 | Fzzy Config 0.7.7+1.21 | Fzzy Config 0.7.7+fix1+1.21+neoforge |
-| `roleplay-status-fabric-2.0.4+1.21.1.jar` | `roleplay-status-neoforge-2.0.4+1.21.1.jar` |
+| `roleplay-status-fabric-2.0.5+1.21.1.jar` | `roleplay-status-neoforge-2.0.5+1.21.1.jar` |
 
 **Remove Status, older Roleplay Status, and Andromeda Status JARs before upgrading.** Version 2 replaces the addon with its own implementation. Keep `config/roleplay_status/statuses.json`; existing labels and colors retain their format. Legacy Andromeda labels and colors are imported when no new config exists, leaving the original file intact.
 

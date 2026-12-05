@@ -4,6 +4,8 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+## [2.0.5+1.21.1] - 2026-12-05
+
 ### Added
 
 - Add private and nearby roleplay waypoint sharing with a configurable five-block default range and a cooldown on Fabric and NeoForge. Share privately with up to 16 named players in one command or with everyone nearby. Vanilla dimensions also include Xaero waypoint import text.
@@ -121,6 +123,7 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 - Sanitize display labels, avoid unnecessary texture rebuilds, and update an open screen when configuration or player state changes.
 
 [Unreleased]: https://github.com/BareMinimumStudios/roleplay-status/commits/main/
+[2.0.5+1.21.1]: #2051211---2026-12-05
 [2.0.4+1.21.1]: https://github.com/BareMinimumStudios/roleplay-status/blob/main/CHANGELOG.md#2041211---2026-11-27
 [2.0.3+1.21.1]: #2031211---2026-11-20
 [2.0.2+1.21.1]: #2021211---2026-11-19

@@ -127,7 +127,7 @@ Share a named meeting point or landmark. Recipients get the coordinates in chat.
 
 Syntax: `/rpwaypoint share <player | "player1 player2 ..."> <label...>`
 
-Examples: `/rpwaypoint share Alex Lantern Gate` or `/rpwaypoint share "Alex Sam" Lantern Gate`
+Example: `/rpwaypoint share "Alex Sam" Lantern Gate`
 
 Share your current location privately with **up to 16 online players**. Put multiple space-separated names in double quotes. The server checks that everyone named is online before sending and applies one cooldown to the whole share.
 
