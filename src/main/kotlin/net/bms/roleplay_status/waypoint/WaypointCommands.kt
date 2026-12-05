@@ -2,12 +2,13 @@ package net.bms.roleplay_status.waypoint
 
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.StringArgumentType
+import com.mojang.brigadier.builder.ArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.bms.roleplay_status.RoleplayStatus
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.arguments.DimensionArgument
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -33,25 +34,53 @@ object WaypointCommands {
         command.then(Commands.literal("nearby").then(
             Commands.argument("label", StringArgumentType.greedyString()).executes { share(it, privateShare = false) }
         ))
-        command.then(Commands.literal("shareat").then(
+        val privateCoordinates = namedPlayers()
+        addCoordinates(privateCoordinates, privateShare = true)
+        command.then(Commands.literal("shareat").then(privateCoordinates))
+
+        val nearbyCoordinates = Commands.literal("nearbyat")
+        addCoordinates(nearbyCoordinates, privateShare = false)
+        command.then(nearbyCoordinates)
+
+        command.then(Commands.literal("saved").then(
             namedPlayers().then(
-                Commands.argument("position", BlockPosArgument.blockPos()).then(
-                    Commands.argument("label", StringArgumentType.greedyString()).executes { share(it, privateShare = true, remote = true) }
-                )
-            )
-        ))
-        command.then(Commands.literal("nearbyat").then(
-            Commands.argument("position", BlockPosArgument.blockPos()).then(
-                Commands.argument("label", StringArgumentType.greedyString()).executes { share(it, privateShare = false, remote = true) }
+                Commands.argument("waypoint", StringArgumentType.string())
+                    .suggests { _, builder -> builder.buildFuture() }
+                    .executes {
+                        it.source.sendFailure(Component.literal("Saved waypoints require Roleplay Status and Xaero’s Minimap on your client."))
+                        0
+                    }
             )
         ))
         dispatcher.register(command)
     }
 
-    private fun namedPlayers() = Commands.argument("players", StringArgumentType.string())
-        .suggests { context, builder -> SharedSuggestionProvider.suggest(context.source.onlinePlayerNames, builder) }
+    private fun addCoordinates(parent: ArgumentBuilder<CommandSourceStack, *>, privateShare: Boolean) {
+        fun coordinates(explicitDimension: Boolean) =
+            Commands.argument("position", BlockPosArgument.blockPos()).then(
+                Commands.argument("label", StringArgumentType.greedyString()).executes {
+                    share(it, privateShare, remote = true, explicitDimension = explicitDimension)
+                }
+            )
 
-    private fun share(context: CommandContext<CommandSourceStack>, privateShare: Boolean, remote: Boolean = false): Int {
+        parent.then(coordinates(explicitDimension = false))
+        parent.then(Commands.literal("in").then(
+            Commands.argument("dimension", DimensionArgument.dimension()).then(coordinates(explicitDimension = true))
+        ))
+    }
+
+    private fun namedPlayers() = Commands.argument("players", StringArgumentType.string())
+        .suggests { context, builder ->
+            val names = context.source.onlinePlayerNames.filterNot { it.equals(context.source.textName, ignoreCase = true) }
+            WaypointShare.suggestPlayers(names, builder)
+        }
+
+    private fun share(
+        context: CommandContext<CommandSourceStack>,
+        privateShare: Boolean,
+        remote: Boolean = false,
+        explicitDimension: Boolean = false
+    ): Int {
         val source = context.source
         val sender = source.playerOrException
         val config = RoleplayStatus.WAYPOINTS
@@ -86,7 +115,8 @@ object WaypointCommands {
         }
         if (recipients.isEmpty()) return fail(if (privateShare) "Choose another player." else "No other players are within waypoint sharing range.")
 
-        val dimension = level.dimension().location()
+        val dimension = if (explicitDimension) DimensionArgument.getDimension(context, "dimension").dimension().location()
+            else level.dimension().location()
         val message = Component.literal(if (privateShare) "[Private waypoint] " else "[Nearby waypoint] ")
             .withStyle(ChatFormatting.AQUA)
             .append(sender.name.copy().withStyle(ChatFormatting.WHITE))

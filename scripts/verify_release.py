@@ -58,7 +58,12 @@ for loader in loaders:
         assert "net/bms/roleplay_status/state/StatusData.class" in names
         mixins = json.loads(jar.read("roleplay_status.mixins.json"))
         assert mixins["mixins"] == ["SleepStatusMixin"]
-        assert mixins["client"] == ["PlayerTabOverlayMixin", "ChatComponentAccessor"]
+        assert mixins["client"] == [
+        "PlayerTabOverlayMixin",
+        "ChatComponentAccessor",
+        "ClientSuggestionProviderMixin",
+        "ClientPacketListenerMixin",
+    ]
         assert not any(n.startswith(("de/maxhenkel/", "me/fzzyhmstrs/")) for n in names)
         assert not any(b"de/maxhenkel/status" in jar.read(n) for n in names if n.endswith(".class")), "Status references remain"
     print(f"Verified standalone {loader}: {file}")

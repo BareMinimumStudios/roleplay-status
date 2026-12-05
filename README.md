@@ -91,11 +91,15 @@ Syntax: `/rpwaypoint shareat <player | "player1 player2 ..."> <x> <y> <z> <label
 
 Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
 
-These commands require **Allow sharing other coordinates**. Coordinates use the sender’s dimension. Nearby range is measured from the sender.
+**Allow sharing other coordinates** is enabled in new server configs. Existing configs keep their saved value. Coordinates default to the sender’s dimension. Nearby recipients are always selected around the sender.
 
 ### Settings
 
 Operators can change the **1–256 block** nearby range, the cooldown (**three seconds** by default), or whether sharing is enabled under **U → Configure → Waypoint sharing**. Settings are stored in `config/roleplay_status/waypoints.json`.
+
+To specify a dimension, put `in <dimension>` before the coordinates. For example, `/rpwaypoint shareat Alex in minecraft:the_nether 120 64 -30 Lantern Gate`. Press Tab to complete a dimension or an online player. Inside a quoted group, type a space before the closing quote to complete another player.
+
+With Xaero’s Minimap installed, use `/rpwaypoint saved Alex "Lantern Gate"`. Press Tab after the recipient to see your saved waypoints for the current server. Sharing a saved waypoint requires **Allow sharing other coordinates**.
 
 ## Install
 

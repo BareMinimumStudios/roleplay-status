@@ -8,7 +8,9 @@
   ],
   "client": [
     "PlayerTabOverlayMixin",
-    "ChatComponentAccessor"
+    "ChatComponentAccessor",
+    "ClientSuggestionProviderMixin",
+    "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

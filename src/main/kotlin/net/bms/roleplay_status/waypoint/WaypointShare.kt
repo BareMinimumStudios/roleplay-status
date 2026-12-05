@@ -1,7 +1,11 @@
 package net.bms.roleplay_status.waypoint
 
+import com.mojang.brigadier.suggestion.Suggestions
+import com.mojang.brigadier.suggestion.SuggestionsBuilder
+import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.core.BlockPos
 import net.minecraft.resources.ResourceLocation
+import java.util.concurrent.CompletableFuture
 
 object WaypointShare {
     private const val MAX_LABEL_LENGTH = 48
@@ -13,6 +17,22 @@ object WaypointShare {
         val names = input.split(' ').filter(String::isNotEmpty).distinctBy(String::lowercase)
         if (names.isEmpty() || names.size > MAX_PRIVATE_RECIPIENTS || names.any { !playerName.matches(it) }) return null
         return names
+    }
+
+    @JvmStatic
+    fun suggestPlayers(names: Collection<String>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
+        val remaining = builder.remaining
+        if (!remaining.startsWith('"') || remaining.drop(1).contains('"')) {
+            return SharedSuggestionProvider.suggest(names, builder)
+        }
+
+        val partialStart = remaining.lastIndexOf(' ').coerceAtLeast(0) + 1
+        val selected = remaining.substring(1, partialStart).trim().split(' ').filter(String::isNotEmpty)
+        val group = builder.createOffset(builder.start + partialStart)
+        val candidates = if (selected.size >= MAX_PRIVATE_RECIPIENTS) emptyList() else names.filter { name ->
+            selected.none { it.equals(name, ignoreCase = true) }
+        }
+        return SharedSuggestionProvider.suggest(candidates, group)
     }
 
     @JvmStatic

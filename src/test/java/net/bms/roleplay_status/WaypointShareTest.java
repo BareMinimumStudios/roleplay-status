@@ -1,6 +1,7 @@
 package net.bms.roleplay_status;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.bms.roleplay_status.waypoint.WaypointCommands;
 import net.bms.roleplay_status.waypoint.WaypointShare;
 import net.minecraft.commands.CommandSourceStack;
@@ -27,12 +28,32 @@ class WaypointShareTest {
             "rpwaypoint shareat \"Alex Sam\" 120 64 -30 Lantern Gate",
             "rpwaypoint nearby Lantern Gate",
             "rpwaypoint shareat Alex 120 64 -30 Lantern Gate",
-            "rpwaypoint nearbyat 120 64 -30 Lantern Gate"
+            "rpwaypoint nearbyat 120 64 -30 Lantern Gate",
+            "rpwaypoint shareat Alex in minecraft:the_nether 120 64 -30 Lantern Gate",
+            "rpwaypoint nearbyat in minecraft:the_end 120 64 -30 Lantern Gate",
+            "rpwaypoint saved Alex \"Lantern Gate\""
         }) {
             var parsed = dispatcher.parse(command, null);
             assertFalse(parsed.getReader().canRead(), command);
             assertNotNull(parsed.getContext().getCommand(), command);
         }
+    }
+
+    @Test
+    void completesOnlyTheActiveNameInsideAQuotedGroup() {
+        String command = "rpwaypoint share \"Alex S";
+        var suggestions = WaypointShare.suggestPlayers(
+            List.of("Alex", "Sam", "Pat"), new SuggestionsBuilder(command, "rpwaypoint share ".length())
+        ).join().getList();
+
+        assertEquals(1, suggestions.size());
+        assertEquals("rpwaypoint share \"Alex Sam", suggestions.getFirst().apply(command));
+
+        String next = "rpwaypoint share \"alex ";
+        var nextSuggestions = WaypointShare.suggestPlayers(
+            List.of("Alex", "Sam", "Pat"), new SuggestionsBuilder(next, "rpwaypoint share ".length())
+        ).join().getList();
+        assertEquals(List.of("Pat", "Sam"), nextSuggestions.stream().map(suggestion -> suggestion.getText()).toList());
     }
 
     @Test

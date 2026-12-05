@@ -98,7 +98,7 @@ Syntax: `/rpwaypoint shareat <player | "player1 player2 ..."> <x> <y> <z> <label
 
 Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
 
-These commands require **Allow sharing other coordinates**. Coordinates use the sender’s dimension. Nearby range is measured from the sender.
+**Allow sharing other coordinates** is enabled in new server configs. Existing configs keep their saved value. Coordinates default to the sender’s dimension. Use `in <dimension>` before the coordinates to specify another dimension. Nearby recipients are always selected around the sender.
 
 ### Settings
 

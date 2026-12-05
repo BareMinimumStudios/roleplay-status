@@ -20,8 +20,8 @@ class WaypointConfig : Config(ResourceLocation.fromNamespaceAndPath(RoleplayStat
     var nearbyRange = ValidatedInt(5, 256, 1)
 
     @Translatable.Name("Allow sharing other coordinates")
-    @Translatable.Desc("Enable the shareat and nearbyat commands. By default, players can only share where they are standing.")
-    var allowRemoteCoordinates = ValidatedBoolean(false)
+    @Translatable.Desc("Allow players to share typed coordinates or saved waypoints with shareat, nearbyat, and saved.")
+    var allowRemoteCoordinates = ValidatedBoolean(true)
 
     @Translatable.Name("Cooldown (ticks)")
     var cooldownTicks = ValidatedInt(60, 1200, 0)
