@@ -117,6 +117,40 @@ These display preferences apply immediately, save locally, and are available to 
 
 Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-standard-original.png) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-ooc-original.png) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-open-rp-original.png)
 
+## Roleplay waypoints
+
+Share a named meeting point or landmark. Recipients get the coordinates in chat. Xaero’s Minimap can import shares in the Overworld, Nether, and End. Custom dimensions receive coordinates only.
+
+### Commands
+
+#### `/rpwaypoint share`
+
+Syntax: `/rpwaypoint share <player | "player1 player2 ..."> <label...>`
+
+Examples: `/rpwaypoint share Alex Lantern Gate` or `/rpwaypoint share "Alex Sam" Lantern Gate`
+
+Share your current location privately with **up to 16 online players**. Put multiple space-separated names in double quotes. The server checks that everyone named is online before sending and applies one cooldown to the whole share.
+
+#### `/rpwaypoint nearby`
+
+Syntax: `/rpwaypoint nearby <label...>`
+
+Example: `/rpwaypoint nearby Lantern Gate`
+
+Share your current location with **other players within 5 blocks** in the same dimension by default.
+
+#### `/rpwaypoint shareat` and `/rpwaypoint nearbyat`
+
+Syntax: `/rpwaypoint shareat <player | "player1 player2 ..."> <x> <y> <z> <label...>` or `/rpwaypoint nearbyat <x> <y> <z> <label...>`
+
+Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
+
+These commands require **Allow sharing other coordinates**. Coordinates use the sender’s dimension. Nearby range is measured from the sender.
+
+### Settings
+
+Operators can change the **1–256 block** nearby range, the cooldown (**three seconds** by default), or whether sharing is enabled under **U → Configure → Waypoint sharing**. Settings are stored in `config/roleplay_status/waypoints.json`.
+
 ## Configure
 
 Open **U → Configure** to access Fzzy Config. Server operators with permission level **2** can:

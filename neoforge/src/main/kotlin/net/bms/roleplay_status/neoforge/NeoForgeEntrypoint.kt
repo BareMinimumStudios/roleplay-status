@@ -2,6 +2,7 @@ package net.bms.roleplay_status.neoforge
 
 import net.bms.roleplay_status.RoleplayStatus
 import net.bms.roleplay_status.dice.DiceCommands
+import net.bms.roleplay_status.waypoint.WaypointCommands
 import net.bms.roleplay_status.dice.DicePayload
 import net.bms.roleplay_status.network.StatusPayloads
 import net.bms.roleplay_status.state.ServerStatuses
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 class NeoForgeEntrypoint(bus: IEventBus) {
     init {
         RoleplayStatus.initialize(FMLPaths.CONFIGDIR.get())
-        NeoForge.EVENT_BUS.addListener<RegisterCommandsEvent> { event -> DiceCommands.register(event.dispatcher) }
+        NeoForge.EVENT_BUS.addListener<RegisterCommandsEvent> { event -> DiceCommands.register(event.dispatcher); WaypointCommands.register(event.dispatcher) }
         DiceCommands.sendAnimation = { player, packet ->
             if (player.connection.hasChannel(DicePayload.TYPE)) PacketDistributor.sendToPlayer(player, packet)
         }
@@ -50,10 +51,10 @@ class NeoForgeEntrypoint(bus: IEventBus) {
             (event.entity as? ServerPlayer)?.let(ServerStatuses::join)
         }
         NeoForge.EVENT_BUS.addListener<PlayerEvent.PlayerLoggedOutEvent> { event ->
-            (event.entity as? ServerPlayer)?.let { ServerStatuses.leave(it); DiceCommands.leave(it) }
+            (event.entity as? ServerPlayer)?.let { ServerStatuses.leave(it); DiceCommands.leave(it); WaypointCommands.leave(it) }
         }
-        NeoForge.EVENT_BUS.addListener<ServerStartedEvent> { ServerStatuses.clear(); DiceCommands.clear() }
-        NeoForge.EVENT_BUS.addListener<ServerStoppedEvent> { ServerStatuses.clear(); DiceCommands.clear() }
+        NeoForge.EVENT_BUS.addListener<ServerStartedEvent> { ServerStatuses.clear(); DiceCommands.clear(); WaypointCommands.clear() }
+        NeoForge.EVENT_BUS.addListener<ServerStoppedEvent> { ServerStatuses.clear(); DiceCommands.clear(); WaypointCommands.clear() }
         if (FMLEnvironment.dist == Dist.CLIENT) NeoForgeClient.register(bus)
     }
 }

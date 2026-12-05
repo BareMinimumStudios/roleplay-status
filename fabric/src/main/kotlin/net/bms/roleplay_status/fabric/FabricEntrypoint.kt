@@ -2,6 +2,7 @@ package net.bms.roleplay_status.fabric
 
 import net.bms.roleplay_status.RoleplayStatus
 import net.bms.roleplay_status.dice.DiceCommands
+import net.bms.roleplay_status.waypoint.WaypointCommands
 import net.bms.roleplay_status.dice.DicePayload
 import net.bms.roleplay_status.network.StatusPayloads
 import net.bms.roleplay_status.state.ServerStatuses
@@ -21,7 +22,7 @@ class FabricEntrypoint : ModInitializer {
         PayloadTypeRegistry.playS2C().register(StatusPayloads.READY, StatusPayloads.READY_CODEC)
         PayloadTypeRegistry.playS2C().register(StatusPayloads.SYNC, StatusPayloads.SYNC_CODEC)
         PayloadTypeRegistry.playS2C().register(DicePayload.TYPE, DicePayload.CODEC)
-        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ -> DiceCommands.register(dispatcher) }
+        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ -> DiceCommands.register(dispatcher); WaypointCommands.register(dispatcher) }
         DiceCommands.sendAnimation = { player, packet ->
             if (ServerPlayNetworking.canSend(player, DicePayload.TYPE)) ServerPlayNetworking.send(player, packet)
         }
@@ -33,8 +34,8 @@ class FabricEntrypoint : ModInitializer {
             context.server().execute { ServerStatuses.change(context.player(), packet.status, packet.noSleep) }
         }
         ServerPlayConnectionEvents.JOIN.register { handler, _, _ -> ServerStatuses.join(handler.player) }
-        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> ServerStatuses.leave(handler.player); DiceCommands.leave(handler.player) }
-        ServerLifecycleEvents.SERVER_STARTED.register { ServerStatuses.clear(); DiceCommands.clear() }
-        ServerLifecycleEvents.SERVER_STOPPED.register { ServerStatuses.clear(); DiceCommands.clear() }
+        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> ServerStatuses.leave(handler.player); DiceCommands.leave(handler.player); WaypointCommands.leave(handler.player) }
+        ServerLifecycleEvents.SERVER_STARTED.register { ServerStatuses.clear(); DiceCommands.clear(); WaypointCommands.clear() }
+        ServerLifecycleEvents.SERVER_STOPPED.register { ServerStatuses.clear(); DiceCommands.clear(); WaypointCommands.clear() }
     }
 }

@@ -19,7 +19,7 @@ Modrinth and CurseForge use the same loader-specific display names and versions,
 
 Uploads are sequential and independent: Modrinth does not offer an atomic two-loader upload. If one succeeds and the other fails, inspect the project, then choose only the failed loader when retrying to avoid duplicating the successful upload. A failed preflight build prevents all uploads.
 
-The CurseForge job uploads to project **1834639** and uses the version and loader in each display name, for example `2.0.4+1.21.1-fabric`. `MODRINTH.md` and `CURSEFORGE.md` contain updated standalone page copy; project description and icon updates are separate from version uploads. Upload `docs/branding/roleplay-status.png` as the project icon.
+The CurseForge job uploads to project **1834639** and uses the version and loader in each display name, for example `2.0.4+1.21.1-fabric`. [MODPAGE.md](MODPAGE.md) contains shared Modrinth and CurseForge copy; project description and icon updates are separate from version uploads. Upload `docs/branding/roleplay-status.png` as the project icon.
 
 ## CurseForge listing metadata
 
@@ -30,7 +30,7 @@ Use the [CurseForge author dashboard](https://authors.curseforge.com/#/projects/
 | Game and project type | Minecraft, Mods |
 | Project name | Roleplay Status |
 | Summary | Share roleplay statuses in Tab and roll dice with nearby players. Includes accessible indicators and a customizable dice HUD. |
-| Description | Paste [CURSEFORGE.md](CURSEFORGE.md) in Markdown mode. It matches the Modrinth feature copy and uses the same preview images. |
+| Description | Paste [MODPAGE.md](MODPAGE.md) in Markdown mode. The same description works for both storefronts. |
 | Logo | [Roleplay Status icon](docs/branding/roleplay-status.png) |
 | License | Bare Minimum License v1.1 ([text](LICENSE)) |
 | Environment | Client and server |

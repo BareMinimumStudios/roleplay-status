@@ -63,6 +63,40 @@ Toggle **Colorblind mode** on the U screen or open **Configure → Accessibility
 
 Shapes: In Character = solid square; Out of Character = outline square; Open to RP = plus; Busy / AFK = dash; Event = diamond; New = triangle; Recording = right half; Streaming = left half.
 
+## Roleplay waypoints
+
+Share a named meeting point or landmark. Recipients get the coordinates in chat. Xaero’s Minimap can import shares in the Overworld, Nether, and End. Custom dimensions receive coordinates only.
+
+### Commands
+
+#### `/rpwaypoint share`
+
+Syntax: `/rpwaypoint share <player | "player1 player2 ..."> <label...>`
+
+Examples: `/rpwaypoint share Alex Lantern Gate` or `/rpwaypoint share "Alex Sam" Lantern Gate`
+
+Share your current location privately with **up to 16 online players**. Put multiple space-separated names in double quotes. The server checks that everyone named is online before sending and applies one cooldown to the whole share.
+
+#### `/rpwaypoint nearby`
+
+Syntax: `/rpwaypoint nearby <label...>`
+
+Example: `/rpwaypoint nearby Lantern Gate`
+
+Share your current location with **other players within 5 blocks** in the same dimension by default.
+
+#### `/rpwaypoint shareat` and `/rpwaypoint nearbyat`
+
+Syntax: `/rpwaypoint shareat <player | "player1 player2 ..."> <x> <y> <z> <label...>` or `/rpwaypoint nearbyat <x> <y> <z> <label...>`
+
+Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
+
+These commands require **Allow sharing other coordinates**. Coordinates use the sender’s dimension. Nearby range is measured from the sender.
+
+### Settings
+
+Operators can change the **1–256 block** nearby range, the cooldown (**three seconds** by default), or whether sharing is enabled under **U → Configure → Waypoint sharing**. Settings are stored in `config/roleplay_status/waypoints.json`.
+
 ## Install
 
 Use **Minecraft 1.21.1** and **Java 21**. Install the matching loader build and its dependencies on the server and every participating client:
@@ -101,7 +135,7 @@ Build one loader with `gradlew.bat :fabric:build` or `gradlew.bat :neoforge:buil
 
 Installable JARs are written to `fabric/build/libs` and `neoforge/build/libs`. Sources JARs are for development. The Gradle build uses Kotlin DSL. Shared Kotlin lives in `src/main/kotlin`, and each loader module contains its own integration. The Java mixins handle Tab indicators, join reminder spacing, and sleep counting. Fabric uses Loom 1.17.21, NeoForge uses ModDevGradle 2.0.148, and Mixin MCP 1.5.0 remains enabled in the Fabric module.
 
-[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md) and the [validation notes](docs/VALIDATION.md). Storefront copy is available in [MODRINTH.md](MODRINTH.md) and [CURSEFORGE.md](CURSEFORGE.md).
+[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md) and the [validation notes](docs/VALIDATION.md). Storefront copy is available in [MODPAGE.md](MODPAGE.md).
 
 ## Credits and license
 

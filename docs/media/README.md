@@ -3,7 +3,7 @@
 - `dice-shapes.png`: labeled renderer geometry preview of the supported die types.
 - `dice-animation.gif`: illustrative HUD animation generated from the renderer geometry, not captured gameplay.
 
-`MODRINTH.md` is the copy-ready Modrinth description. Its image URLs use the public
+[MODPAGE.md](../../MODPAGE.md) is the copy-ready description for both storefronts. Its image URLs use the public
 `main` branch; commit and push these assets before pasting the description into Modrinth.
 Publishing a new mod version does not update the project description automatically.
 

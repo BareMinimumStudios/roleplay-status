@@ -4,6 +4,10 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Add private and nearby roleplay waypoint sharing with a configurable five-block default range and a cooldown on Fabric and NeoForge. Share privately with up to 16 named players in one command or with everyone nearby. Vanilla dimensions also include Xaero waypoint import text.
+
 ### Changed
 
 - Adopt the Bare Minimum License v1.1.
