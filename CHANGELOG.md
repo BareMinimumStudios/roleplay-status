@@ -4,14 +4,21 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+## [2.0.6+1.21.1] - 2026-12-10
+
+### Added
+
+- Suggest saved Xaero waypoints at every waypoint label. In share and nearby, a suggestion uses the saved coordinates and dimension. In shareat and nearbyat, it fills in the label and keeps the entered coordinates.
+
 ### Changed
 
 - Update Gradle to 9.9.4 and refresh the Fabric and NeoForge build dependencies for Minecraft 1.21.1.
+- Draw Tab status badges as font glyphs while preserving the status shapes and colors.
 
 ### Fixed
 
-- Draw status badges as font glyphs in the Tab list, preserving status shapes and colors.
-- Suggest saved Xaero waypoints at every waypoint label argument.
+- Keep the No Sleep button clear of the pagination arrows on narrow status menus and add padding below the controls.
+- Align the dice HUD editor buttons with the size slider.
 
 ## [2.0.5+1.21.1] - 2026-12-05
 
@@ -134,6 +141,7 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 - Sanitize display labels, avoid unnecessary texture rebuilds, and update an open screen when configuration or player state changes.
 
 [Unreleased]: https://github.com/BareMinimumStudios/roleplay-status/commits/main/
+[2.0.6+1.21.1]: #2061211---2026-12-10
 [2.0.5+1.21.1]: #2051211---2026-12-05
 [2.0.4+1.21.1]: https://github.com/BareMinimumStudios/roleplay-status/blob/main/CHANGELOG.md#2041211---2026-11-27
 [2.0.3+1.21.1]: #2031211---2026-11-20

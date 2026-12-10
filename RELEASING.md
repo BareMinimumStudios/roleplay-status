@@ -1,6 +1,6 @@
 # Release Roleplay Status
 
-1. Set the complete mod version in `gradle.properties`. Move published changes from `## [Unreleased]` into a dated heading such as `## [2.0.5+1.21.1] - 2026-12-05`, keeping the newest release first and grouping entries under change categories such as Added, Changed, or Fixed.
+1. Set the complete mod version in `gradle.properties`. Move published changes from `## [Unreleased]` into a dated heading such as `## [2.0.6+1.21.1] - 2026-12-10`, keeping the newest release first and grouping entries under change categories such as Added, Changed, or Fixed.
 2. With Java 21 and Python 3.11+, run `scripts/build.ps1` on Windows or `bash scripts/build.sh` on Linux/macOS. Both helpers validate the changelog before building and verifying the JARs.
 3. Complete the in-game checks below. Commit and push the reviewed changes and wait for both Build jobs to pass.
 4. For Modrinth, configure the repository Actions secret `MODRINTH_TOKEN` with Create versions access for project **v5aMEMjW**. For CurseForge, configure the Actions secret `CURSEFORGE_TOKEN` with upload access to project **1834639**.
@@ -12,14 +12,14 @@ The Modrinth job uses MC Publish to create a version for each selected loader.
 
 | Upload | Artifact | Required dependencies |
 | --- | --- | --- |
-| Fabric | `fabric/build/libs/roleplay-status-fabric-2.0.5+1.21.1.jar` | Fabric API, Fabric Language Kotlin, Fzzy Config |
-| NeoForge | `neoforge/build/libs/roleplay-status-neoforge-2.0.5+1.21.1.jar` | Kotlin for Forge, Fzzy Config |
+| Fabric | `fabric/build/libs/roleplay-status-fabric-2.0.6+1.21.1.jar` | Fabric API, Fabric Language Kotlin, Fzzy Config |
+| NeoForge | `neoforge/build/libs/roleplay-status-neoforge-2.0.6+1.21.1.jar` | Kotlin for Forge, Fzzy Config |
 
-Modrinth and CurseForge use the same loader-specific display names and versions, for example `2.0.5+1.21.1-fabric` and `2.0.5+1.21.1-neoforge`. The Status dependency is absent from both uploads. Sources/development JARs are never uploaded. The same Modrinth project and secret work for both loaders.
+Modrinth and CurseForge use the same loader-specific display names and versions, for example `2.0.6+1.21.1-fabric` and `2.0.6+1.21.1-neoforge`. The Status dependency is absent from both uploads. Sources/development JARs are never uploaded. The same Modrinth project and secret work for both loaders.
 
 Uploads are sequential and independent: Modrinth does not offer an atomic two-loader upload. If one succeeds and the other fails, inspect the project, then choose only the failed loader when retrying to avoid duplicating the successful upload. A failed preflight build prevents all uploads.
 
-The CurseForge job uploads to project **1834639** and uses the version and loader in each display name, for example `2.0.5+1.21.1-fabric`. [MODPAGE.md](MODPAGE.md) contains shared Modrinth and CurseForge copy; project description and icon updates are separate from version uploads. Upload `docs/branding/roleplay-status.png` as the project icon.
+The CurseForge job uploads to project **1834639** and uses the version and loader in each display name, for example `2.0.6+1.21.1-fabric`. [MODPAGE.md](MODPAGE.md) contains shared Modrinth and CurseForge copy; project description and icon updates are separate from version uploads. Upload `docs/branding/roleplay-status.png` as the project icon.
 
 ## CurseForge listing metadata
 
@@ -37,7 +37,7 @@ Use the [CurseForge author dashboard](https://authors.curseforge.com/#/projects/
 | Source | https://github.com/BareMinimumStudios/roleplay-status |
 | Issues | https://github.com/BareMinimumStudios/roleplay-status/issues |
 
-When submitting the project for review, upload the verified JARs separately. Tag each with Minecraft **1.21.1** and its matching loader, and use the display names `2.0.5+1.21.1-fabric` and `2.0.5+1.21.1-neoforge`. Use the matching [changelog section](CHANGELOG.md#2051211---2026-12-05) and the loader-specific dependencies listed above.
+When submitting the project for review, upload the verified JARs separately. Tag each with Minecraft **1.21.1** and its matching loader, and use the display names `2.0.6+1.21.1-fabric` and `2.0.6+1.21.1-neoforge`. Use the matching [changelog section](CHANGELOG.md#2061211---2026-12-10) and the loader-specific dependencies listed above.
 
 Export the current notes for a manual upload with `python scripts/release_notes.py --output build/release-notes.md`.
 
