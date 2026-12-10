@@ -4,6 +4,11 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+### Fixed
+
+- Draw status badges as font glyphs in the Tab list, preserving status shapes and colors.
+- Suggest saved Xaero waypoints at every waypoint label argument.
+
 ## [2.0.5+1.21.1] - 2026-12-05
 
 ### Added

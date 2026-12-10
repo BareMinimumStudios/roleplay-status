@@ -15,7 +15,12 @@ import net.minecraft.resources.ResourceLocation
 import java.util.concurrent.CompletableFuture
 
 object SavedWaypointCommands {
-    private const val PREFIX = "rpwaypoint saved "
+    private const val SAVED_COMMAND = "rpwaypoint saved "
+    private const val SHARE_COMMAND = "rpwaypoint share "
+    private const val NEARBY_COMMAND = "rpwaypoint nearby "
+    private const val SHARE_AT_COMMAND = "rpwaypoint shareat "
+    private const val NEARBY_AT_COMMAND = "rpwaypoint nearbyat "
+    private const val SAVED_MARKER = "@saved "
 
     private data class Waypoint(val name: String, val dimension: ResourceLocation, val position: BlockPos) {
         val description get() = "$dimension · ${position.x}, ${position.y}, ${position.z}"
@@ -23,12 +28,21 @@ object SavedWaypointCommands {
 
     @JvmStatic
     fun suggest(input: String): CompletableFuture<Suggestions>? {
-        val reader = targetReader(input) ?: return null
+        val command = input.removePrefix("/")
+        val prefix = listOf(SHARE_COMMAND, NEARBY_COMMAND, SHARE_AT_COMMAND, NEARBY_AT_COMMAND, SAVED_COMMAND)
+            .firstOrNull { command.startsWith(it) } ?: return null
+        val reader = targetReader(input, prefix) ?: return null
+        val explicit = prefix == SHARE_AT_COMMAND || prefix == NEARBY_AT_COMMAND
         val builder = SuggestionsBuilder(input, reader.cursor)
-        val partial = builder.remaining.removePrefix("\"").replace("\\\"", "\"").replace("\\\\", "\\")
+        val partial = builder.remaining.removePrefix(SAVED_MARKER).removePrefix("\"").replace("\\\"", "\"").replace("\\\\", "\\")
         for ((selection, waypoint) in available().orEmpty()) {
             if (selection.startsWith(partial, ignoreCase = true)) {
-                builder.suggest(StringArgumentType.escapeIfRequired(selection), Component.literal(waypoint.description))
+                val argument = when {
+                    explicit -> waypoint.name
+                    prefix == SAVED_COMMAND -> StringArgumentType.escapeIfRequired(selection)
+                    else -> SAVED_MARKER + StringArgumentType.escapeIfRequired(selection)
+                }
+                builder.suggest(argument, Component.literal(waypoint.description))
             }
         }
         return builder.buildFuture()
@@ -37,8 +51,15 @@ object SavedWaypointCommands {
     @JvmStatic
     fun send(listener: ClientPacketListener, command: String): Boolean {
         if (listener.commands.root.getChild("rpwaypoint")?.getChild("saved") == null) return false
-        val reader = targetReader(command) ?: return false
-        val players = command.substring(PREFIX.length, reader.cursor).trimEnd()
+        val prefix = listOf(SHARE_COMMAND, NEARBY_COMMAND, SAVED_COMMAND)
+            .firstOrNull { command.startsWith(it) } ?: return false
+        val reader = targetReader(command, prefix) ?: return false
+        val nearby = prefix == NEARBY_COMMAND
+        val players = if (nearby) "" else command.substring(prefix.length, reader.cursor).trimEnd()
+        if (prefix != SAVED_COMMAND) {
+            if (!reader.remaining.startsWith(SAVED_MARKER)) return false
+            reader.cursor += SAVED_MARKER.length
+        }
         val selection = try {
             reader.readString().takeIf { it.isNotEmpty() && !reader.canRead() }
         } catch (_: CommandSyntaxException) {
@@ -55,23 +76,45 @@ object SavedWaypointCommands {
         } else {
             val waypoint = found.value
             val position = waypoint.position
-            listener.sendCommand("rpwaypoint shareat $players in ${waypoint.dimension} ${position.x} ${position.y} ${position.z} ${waypoint.name}")
+            val target = if (nearby) "nearbyat" else "shareat $players"
+            listener.sendCommand("rpwaypoint $target in ${waypoint.dimension} ${position.x} ${position.y} ${position.z} ${waypoint.name}")
         }
         return true
     }
 
-    private fun targetReader(input: String): StringReader? {
+    private fun targetReader(input: String, prefix: String): StringReader? {
         val start = if (input.startsWith('/')) 1 else 0
-        if (!input.startsWith(PREFIX, start)) return null
-        val reader = StringReader(input).apply { cursor = start + PREFIX.length }
-        try {
-            reader.readString()
-        } catch (_: CommandSyntaxException) {
-            return null
+        if (!input.startsWith(prefix, start)) return null
+        val reader = StringReader(input).apply { cursor = start + prefix.length }
+        if (prefix != NEARBY_COMMAND && prefix != NEARBY_AT_COMMAND) {
+            try {
+                reader.readString()
+            } catch (_: CommandSyntaxException) {
+                return null
+            }
+            if (!skipSeparator(reader)) return null
         }
-        if (!reader.canRead() || reader.peek() != ' ') return null
-        reader.skipWhitespace()
+        if (prefix == SHARE_AT_COMMAND || prefix == NEARBY_AT_COMMAND) {
+            if (reader.remaining.startsWith("in ")) {
+                reader.cursor += 3
+                reader.skipWhitespace()
+                if (!skipToken(reader)) return null
+            }
+            repeat(3) { if (!skipToken(reader)) return null }
+        }
         return reader
+    }
+
+    private fun skipToken(reader: StringReader): Boolean {
+        val start = reader.cursor
+        while (reader.canRead() && reader.peek() != ' ') reader.skip()
+        return reader.cursor > start && skipSeparator(reader)
+    }
+
+    private fun skipSeparator(reader: StringReader): Boolean {
+        if (!reader.canRead() || reader.peek() != ' ') return false
+        reader.skipWhitespace()
+        return true
     }
 
     // Xaero is optional. The methods below are part of its own classes and have

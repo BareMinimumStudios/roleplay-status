@@ -1,18 +1,19 @@
 {
   "providers": [
     {
+      "type": "bitmap",
+      "file": "roleplay_status:font/indicator.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue000\ue001\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017"
+      ]
+    },
+    {
       "type": "space",
       "advances": {
-        "\ue000": 10,
-        "\ue001": 10,
-        "\ue010": 10,
-        "\ue011": 10,
-        "\ue012": 10,
-        "\ue013": 10,
-        "\ue014": 10,
-        "\ue015": 10,
-        "\ue016": 10,
-        "\ue017": 10
+        "\ue002": 1,
+        "\ue003": 4
       }
     }
   ]

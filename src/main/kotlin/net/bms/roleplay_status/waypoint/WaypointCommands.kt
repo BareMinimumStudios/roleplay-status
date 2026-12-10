@@ -28,11 +28,12 @@ object WaypointCommands {
         val command = Commands.literal("rpwaypoint")
         command.then(Commands.literal("share").then(
             namedPlayers().then(
-                Commands.argument("label", StringArgumentType.greedyString()).executes { share(it, privateShare = true) }
+                labelArgument()
+                    .executes { share(it, privateShare = true) }
             )
         ))
         command.then(Commands.literal("nearby").then(
-            Commands.argument("label", StringArgumentType.greedyString()).executes { share(it, privateShare = false) }
+            labelArgument().executes { share(it, privateShare = false) }
         ))
         val privateCoordinates = namedPlayers()
         addCoordinates(privateCoordinates, privateShare = true)
@@ -58,7 +59,7 @@ object WaypointCommands {
     private fun addCoordinates(parent: ArgumentBuilder<CommandSourceStack, *>, privateShare: Boolean) {
         fun coordinates(explicitDimension: Boolean) =
             Commands.argument("position", BlockPosArgument.blockPos()).then(
-                Commands.argument("label", StringArgumentType.greedyString()).executes {
+                labelArgument().executes {
                     share(it, privateShare, remote = true, explicitDimension = explicitDimension)
                 }
             )
@@ -68,6 +69,9 @@ object WaypointCommands {
             Commands.argument("dimension", DimensionArgument.dimension()).then(coordinates(explicitDimension = true))
         ))
     }
+
+    private fun labelArgument() = Commands.argument("label", StringArgumentType.greedyString())
+        .suggests { _, builder -> builder.buildFuture() }
 
     private fun namedPlayers() = Commands.argument("players", StringArgumentType.string())
         .suggests { context, builder ->

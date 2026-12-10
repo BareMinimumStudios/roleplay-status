@@ -51,8 +51,10 @@ for loader in loaders:
         config = jar.read("net/bms/roleplay_status/config/RoleplayStatusConfig$StatusEntry.class")
         assert "\u00c2\u00a7".encode("utf-8") not in config, "Corrupted config label validator"
         indicator_font = json.loads(jar.read("assets/roleplay_status/font/indicator.json"))
-        assert indicator_font["providers"][0]["advances"]["\ue000"] == 10
-        assert indicator_font["providers"][0]["advances"]["\ue001"] == 10
+        bitmap, spacing = indicator_font["providers"]
+        assert bitmap["type"] == "bitmap" and len(bitmap["chars"][0]) == 10
+        assert "assets/roleplay_status/textures/font/indicator.png" in names
+        assert sorted(spacing["advances"].values()) == [1, 4]
         assert "net/bms/roleplay_status/client/TabIndicator.class" in names
         assert "assets/roleplay_status/icon.png" in names
         assert "net/bms/roleplay_status/state/StatusData.class" in names
