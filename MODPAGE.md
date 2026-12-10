@@ -1,5 +1,5 @@
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/roleplay-status-banner.png?v=pixel-branding" alt="Roleplay Status pixel emblem and wordmark" width="900">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/roleplay-status-banner.webp?v=pixel-branding" alt="Roleplay Status pixel emblem and wordmark" width="900">
 </p>
 
 <p align="center" style="text-align: center;">
@@ -61,7 +61,7 @@ Supported dice: **d2, d4, d6, d8, d10, d12, d20, and d100**. Roll up to **20 dic
 The server generates every result and shares the total, individual rolls, modifier, and optional reason in chat. Results reach players within **25 blocks**, including the roller, in the **same dimension**. Operators can change the range through Fzzy Config.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-shapes.png" alt="Dice shapes renderer preview" width="750">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-shapes.webp" alt="Dice shapes renderer preview" width="750">
 </p>
 
 *Renderer preview, not an in-game screenshot. A d2 is a coin; d100 uses two percentile d10s.*
@@ -75,7 +75,7 @@ Disable it through **U → Configure → Accessibility → Dice animations**. An
 The overlay previews up to four dice at a time and uses a pair of percentile dice for d100. Chat includes every individual result.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-animation.gif" alt="Dice HUD animation renderer preview" width="750">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-animation.webp" alt="Dice HUD animation renderer preview" width="750">
 </p>
 
 *Animation preview generated from the renderer geometry, not a recording of Minecraft.*
@@ -110,12 +110,12 @@ Enable **Colorblind mode** on the U screen or through **Configure → Accessibil
 These display preferences apply immediately, save locally, and are available to every player. They do not change other players’ settings.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-accessibility-comparison.png?v=original-captures" alt="Standard and colorblind Tab indicator comparison" width="750">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-accessibility-comparison.webp?v=original-captures" alt="Standard and colorblind Tab indicator comparison" width="750">
 </p>
 
 *Three original Minecraft screenshots shown in the comparison above: standard indicators, an Out of Character outline, and an Open to RP plus shape. Both colorblind examples show optional status labels.*
 
-Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-standard-original.png) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-ooc-original.png) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-open-rp-original.png)
+Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-standard-original.webp) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-ooc-original.webp) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-open-rp-original.webp)
 
 ## Roleplay waypoints
 

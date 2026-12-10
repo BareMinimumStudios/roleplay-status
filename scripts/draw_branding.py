@@ -59,9 +59,9 @@ def banner(mark, regular, bold):
 
 def comparison(regular, bold):
     rows = [
-        ("Standard indicators", "Colorblind mode off · status labels off", "tab-standard-original.png"),
-        ("Out of Character", "Colorblind mode + labels · outline square", "tab-colorblind-ooc-original.png"),
-        ("Open to RP", "Colorblind mode + labels · plus shape", "tab-colorblind-open-rp-original.png"),
+        ("Standard indicators", "Colorblind mode off · status labels off", "tab-standard-original.webp"),
+        ("Out of Character", "Colorblind mode + labels · outline square", "tab-colorblind-ooc-original.webp"),
+        ("Open to RP", "Colorblind mode + labels · plus shape", "tab-colorblind-open-rp-original.webp"),
     ]
     captures = [Image.open(MEDIA / filename).convert("RGB") for _, _, filename in rows]
     width = max(capture.width for capture in captures) + 84
@@ -91,12 +91,12 @@ def main():
         return ImageFont.truetype(str(args.font_dir / "segoeuib.ttf"), size)
     mark = emblem()
     (BRAND / "roleplay-status.svg").write_text(svg_for(mark), encoding="utf-8")
-    mark.resize((512, 512), Image.Resampling.NEAREST).save(BRAND / "roleplay-status.png")
+    mark.resize((512, 512), Image.Resampling.NEAREST).save(BRAND / "roleplay-status.webp", lossless=True, method=6, exact=True)
     mark.resize((128, 128), Image.Resampling.NEAREST).save(
-        ROOT / "src/main/resources/assets/roleplay_status/icon.png"
+        ROOT / "src/main/resources/assets/roleplay_status/icon.png", optimize=True
     )
-    banner(mark, regular, bold).save(BRAND / "roleplay-status-banner.png")
-    comparison(regular, bold).save(MEDIA / "tab-accessibility-comparison.png")
+    banner(mark, regular, bold).save(BRAND / "roleplay-status-banner.webp", lossless=True, method=6, exact=True)
+    comparison(regular, bold).save(MEDIA / "tab-accessibility-comparison.webp", lossless=True, method=6, exact=True)
 
 
 if __name__ == "__main__":
