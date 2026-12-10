@@ -4,6 +4,10 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Update Gradle to 9.9.4 and refresh the Fabric and NeoForge build dependencies for Minecraft 1.21.1.
+
 ### Fixed
 
 - Draw status badges as font glyphs in the Tab list, preserving status shapes and colors.

@@ -21,6 +21,9 @@ object SavedWaypointCommands {
     private const val SHARE_AT_COMMAND = "rpwaypoint shareat "
     private const val NEARBY_AT_COMMAND = "rpwaypoint nearbyat "
     private const val SAVED_MARKER = "@saved "
+    private val shareCommands = listOf(SHARE_COMMAND, NEARBY_COMMAND, SAVED_COMMAND)
+    private val coordinateCommands = listOf(SHARE_AT_COMMAND, NEARBY_AT_COMMAND)
+    private val suggestionCommands = shareCommands + coordinateCommands
 
     private data class Waypoint(val name: String, val dimension: ResourceLocation, val position: BlockPos) {
         val description get() = "$dimension · ${position.x}, ${position.y}, ${position.z}"
@@ -29,10 +32,10 @@ object SavedWaypointCommands {
     @JvmStatic
     fun suggest(input: String): CompletableFuture<Suggestions>? {
         val command = input.removePrefix("/")
-        val prefix = listOf(SHARE_COMMAND, NEARBY_COMMAND, SHARE_AT_COMMAND, NEARBY_AT_COMMAND, SAVED_COMMAND)
+        val prefix = suggestionCommands
             .firstOrNull { command.startsWith(it) } ?: return null
         val reader = targetReader(input, prefix) ?: return null
-        val explicit = prefix == SHARE_AT_COMMAND || prefix == NEARBY_AT_COMMAND
+        val explicit = prefix in coordinateCommands
         val builder = SuggestionsBuilder(input, reader.cursor)
         val partial = builder.remaining.removePrefix(SAVED_MARKER).removePrefix("\"").replace("\\\"", "\"").replace("\\\\", "\\")
         for ((selection, waypoint) in available().orEmpty()) {
@@ -51,7 +54,7 @@ object SavedWaypointCommands {
     @JvmStatic
     fun send(listener: ClientPacketListener, command: String): Boolean {
         if (listener.commands.root.getChild("rpwaypoint")?.getChild("saved") == null) return false
-        val prefix = listOf(SHARE_COMMAND, NEARBY_COMMAND, SAVED_COMMAND)
+        val prefix = shareCommands
             .firstOrNull { command.startsWith(it) } ?: return false
         val reader = targetReader(command, prefix) ?: return false
         val nearby = prefix == NEARBY_COMMAND
@@ -94,7 +97,7 @@ object SavedWaypointCommands {
             }
             if (!skipSeparator(reader)) return null
         }
-        if (prefix == SHARE_AT_COMMAND || prefix == NEARBY_AT_COMMAND) {
+        if (prefix in coordinateCommands) {
             if (reader.remaining.startsWith("in ")) {
                 reader.cursor += 3
                 reader.skipWhitespace()

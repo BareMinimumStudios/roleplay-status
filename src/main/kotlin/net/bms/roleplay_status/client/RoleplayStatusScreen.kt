@@ -25,13 +25,13 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
     override fun init() {
         panelWidth = minOf(340, width - 12)
         columns = if (panelWidth >= 290) 2 else 1
-        val rows = ((height - 152) / 24).coerceIn(1, 4)
+        val rows = ((height - 159) / 24).coerceIn(1, 4)
         val perPage = rows * columns
         snapshot = ClientStatusRuntime.definitions()
         val pages = maxOf(1, (snapshot.size + perPage - 1) / perPage)
         page = page.coerceIn(0, pages - 1)
         visible = snapshot.subList(page * perPage, minOf(snapshot.size, (page + 1) * perPage))
-        panelHeight = 136 + rows * 24
+        panelHeight = 147 + rows * 24
         left = (width - panelWidth) / 2
         top = (height - panelHeight) / 2
         colorblind = ClientStatusRuntime.colorblindMode()
@@ -63,10 +63,11 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
             next.active = page < pages - 1
             addRenderableWidget(next)
         }
+        val sleepWidth = minOf(150, panelWidth - if (pages > 1) 80 else 24).coerceAtLeast(1)
         val sleep = Button.builder(Component.translatable("gui.roleplay_status.no_sleep",
             Component.translatable(if (noSleep) "options.on" else "options.off"))) {
             ClientStatusRuntime.request(ClientStatusRuntime.self().status, !ClientStatusRuntime.self().noSleep)
-        }.bounds(left + (panelWidth - 150) / 2, footer, 150, 20)
+        }.bounds(left + (panelWidth - sleepWidth) / 2, footer, sleepWidth, 20)
             .tooltip(Tooltip.create(Component.translatable("gui.roleplay_status.no_sleep.help"))).build()
         sleep.active = ClientStatusRuntime.ready
         addRenderableWidget(sleep)
@@ -93,7 +94,11 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
         val manager = ClientStatusRuntime.self()
         val state = manager.status
         val sleep = manager.noSleep
-        if (snapshot != ClientStatusRuntime.definitions() || selected != state || sleep != noSleep || colorblind != ClientStatusRuntime.colorblindMode()) rebuildWidgets()
+        if (snapshot != ClientStatusRuntime.definitions() || selected != state || sleep != noSleep ||
+            colorblind != ClientStatusRuntime.colorblindMode()
+        ) {
+            rebuildWidgets()
+        }
     }
 
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {

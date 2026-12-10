@@ -2,8 +2,8 @@
 
 1. Set the complete mod version in `gradle.properties`. Move published changes from `## [Unreleased]` into a dated heading such as `## [2.0.5+1.21.1] - 2026-12-05`, keeping the newest release first and grouping entries under change categories such as Added, Changed, or Fixed.
 2. With Java 21 and Python 3.11+, run `scripts/build.ps1` on Windows or `bash scripts/build.sh` on Linux/macOS. Both helpers validate the changelog before building and verifying the JARs.
-3. Complete the in-game checks in `docs/VALIDATION.md`. Commit and push the reviewed changes and wait for both Build jobs to pass.
-4. For Modrinth, configure the repository Actions secret `MODRINTH_TOKEN` with Create versions access for project **v5aMEMjW**. For CurseForge, configure the Actions secret CURSEFORGE_TOKEN with upload access to project **1834639**.
+3. Complete the in-game checks below. Commit and push the reviewed changes and wait for both Build jobs to pass.
+4. For Modrinth, configure the repository Actions secret `MODRINTH_TOKEN` with Create versions access for project **v5aMEMjW**. For CurseForge, configure the Actions secret `CURSEFORGE_TOKEN` with upload access to project **1834639**.
 5. Open **Actions → Publish → Run workflow** on the intended branch. Choose `all`, `modrinth`, `curseforge`, or `github` as the target. Choose a loader if retrying a storefront upload.
 
 The workflow builds and tests both loaders, verifies their JARs, and extracts the matching changelog section as UTF-8 before publishing. The GitHub job creates a public release tagged `v<mod_version>`, attaches both verified JARs, and uses the built-in GitHub Actions token. Choose `github` to backfill a release already on Modrinth. An existing GitHub release must be managed separately.
@@ -40,6 +40,13 @@ Use the [CurseForge author dashboard](https://authors.curseforge.com/#/projects/
 When submitting the project for review, upload the verified JARs separately. Tag each with Minecraft **1.21.1** and its matching loader, and use the display names `2.0.5+1.21.1-fabric` and `2.0.5+1.21.1-neoforge`. Use the matching [changelog section](CHANGELOG.md#2051211---2026-12-05) and the loader-specific dependencies listed above.
 
 Export the current notes for a manual upload with `python scripts/release_notes.py --output build/release-notes.md`.
+
+## In-game checks
+
+- On both loaders, verify that status badges, the join reminder, and No Sleep work with two clients. Reconnect and confirm saved choices persist.
+- Check the status menu at different GUI scales. Verify keyboard navigation, clipped-label tooltips, and the dice HUD preview, save, and cancel controls.
+- Verify that operators can edit server config in game and that accepted settings synchronize to players.
+- On both loaders, test private and nearby waypoint delivery, saved Xaero suggestions and import, and the dice HUD.
 
 ## Authentication errors
 

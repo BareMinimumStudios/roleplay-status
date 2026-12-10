@@ -99,7 +99,13 @@ Operators can change the **1–256 block** nearby range, the cooldown (**three s
 
 To specify a dimension, put `in <dimension>` before the coordinates. For example, `/rpwaypoint shareat Alex in minecraft:the_nether 120 64 -30 Lantern Gate`. Press Tab to complete a dimension or an online player. Inside a quoted group, type a space before the closing quote to complete another player.
 
-With Xaero’s Minimap installed, press Tab at the label in any waypoint command. In share and nearby, a suggestion uses the saved waypoint’s location. In shareat and nearbyat, a suggestion fills only the name and keeps the coordinates you entered. Typing a plain label still shares where you are standing. You can also use `/rpwaypoint saved Alex "Lantern Gate"`. Press Tab after the recipient to see your saved waypoints for the current server. Sharing a saved waypoint requires **Allow sharing other coordinates**.
+With Xaero’s Minimap installed, press **Tab** at the waypoint label to see saved waypoints for the current server.
+
+- In `share` and `nearby`, a saved suggestion uses the waypoint’s location. Type a plain label to share your current location.
+- In `shareat` and `nearbyat`, a suggestion fills in the name and keeps the coordinates you entered.
+- Use `/rpwaypoint saved Alex "Lantern Gate"` to share a saved waypoint by name.
+
+Sharing saved coordinates requires **Allow sharing other coordinates**.
 
 ## Install
 
@@ -127,7 +133,7 @@ Server settings are saved in `config/roleplay_status/statuses.json` and `config/
 
 ## Build and publish
 
-Java 21, Python 3.11+, and the supplied **Gradle 9.9.1** wrapper are used for release checks.
+Java 21, Python 3.11+, and the supplied **Gradle 9.9.4** wrapper are used for release checks.
 
 ```text
 python scripts/release_notes.py --check
@@ -139,7 +145,7 @@ Build one loader with `gradlew.bat :fabric:build` or `gradlew.bat :neoforge:buil
 
 Installable JARs are written to `fabric/build/libs` and `neoforge/build/libs`. Sources JARs are for development. The Gradle build uses Kotlin DSL. Shared Kotlin lives in `src/main/kotlin`, and each loader module contains its own integration. The Java mixins handle Tab indicators, join reminder spacing, and sleep counting. Fabric uses Loom 1.17.21, NeoForge uses ModDevGradle 2.0.148, and Mixin MCP 1.5.0 remains enabled in the Fabric module.
 
-[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md) and the [validation notes](docs/VALIDATION.md). Storefront copy is available in [MODPAGE.md](MODPAGE.md).
+[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md). Storefront copy is available in [MODPAGE.md](MODPAGE.md).
 
 ## Credits and license
 

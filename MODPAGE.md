@@ -153,7 +153,13 @@ Operators can change the **1–256 block** nearby range, the cooldown (**three s
 
 To specify a dimension, put `in <dimension>` before the coordinates. For example, `/rpwaypoint shareat Alex in minecraft:the_nether 120 64 -30 Lantern Gate`. Press Tab to complete a dimension or an online player. Inside a quoted group, type a space before the closing quote to complete another player.
 
-With Xaero’s Minimap installed, press Tab at the label in any waypoint command. In share and nearby, a suggestion uses the saved waypoint’s location. In shareat and nearbyat, a suggestion fills only the name and keeps the coordinates you entered. Typing a plain label still shares where you are standing. You can also use `/rpwaypoint saved Alex "Lantern Gate"`. Press Tab after the recipient to see your saved waypoints for the current server. Sharing a saved waypoint requires **Allow sharing other coordinates**.
+With Xaero’s Minimap installed, press **Tab** at the waypoint label to see saved waypoints for the current server.
+
+- In `share` and `nearby`, a saved suggestion uses the waypoint’s location. Type a plain label to share your current location.
+- In `shareat` and `nearbyat`, a suggestion fills in the name and keeps the coordinates you entered.
+- Use `/rpwaypoint saved Alex "Lantern Gate"` to share a saved waypoint by name.
+
+Sharing saved coordinates requires **Allow sharing other coordinates**.
 
 ## Configure
 
