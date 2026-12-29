@@ -1,6 +1,6 @@
 package net.bms.roleplay_status
 
-import java.util.Map as JavaMap
+import java.util.Collections.unmodifiableMap
 
 object StatusCatalog {
     const val IC = "roleplay_status:ic"
@@ -12,7 +12,9 @@ object StatusCatalog {
     const val RECORDING = "recording"
     const val STREAMING = "streaming"
 
-    private val defaults = linkedMapOf(
+    val customIds = (1..4).map { "roleplay_status:custom_$it" }
+
+    private val defaults = unmodifiableMap(linkedMapOf(
         IC to Definition(IC, "In Character", 0x2EEC23),
         OOC to Definition(OOC, "Out of Character", 0xFF3347),
         OPEN_RP to Definition(OPEN_RP, "Open to RP", 0xFFC83D),
@@ -21,11 +23,11 @@ object StatusCatalog {
         NEW to Definition(NEW, "New", 0x42D9FF),
         RECORDING to Definition(RECORDING, "Recording", 0xFF7A18),
         STREAMING to Definition(STREAMING, "Streaming", 0x3B82F6)
-    )
+    ))
 
     @JvmStatic fun defaults(): MutableList<Definition> = ArrayList(defaults.values)
-    @JvmStatic fun defaultMap(): Map<String, Definition> = JavaMap.copyOf(defaults)
-    @JvmStatic fun isAllowed(state: String?): Boolean = state != null && defaults.containsKey(state)
+    @JvmStatic fun defaultMap(): Map<String, Definition> = defaults
+    @JvmStatic fun isAllowed(state: String?): Boolean = state != null && (state in defaults || state in customIds)
 
     @JvmStatic fun sanitize(state: String?): String {
         val migrated = if (state?.startsWith("andromeda:") == true) {

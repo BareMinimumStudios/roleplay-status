@@ -1,9 +1,21 @@
 """Verify one or both standalone loader artifacts before publishing."""
 import json
 import os
+import re
 import tomllib
 from pathlib import Path
 from zipfile import ZipFile
+
+# Check local assets behind both the README and the public storefront URLs.
+raw = "https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/"
+for page in ("README.md", "MODPAGE.md"):
+    for src in re.findall(r'<img [^>]*src="([^"]+)"', Path(page).read_text(encoding="utf-8")):
+        path = src.removeprefix(raw).split("?")[0]
+        if path.startswith("https://"):
+            continue
+        assert page != "MODPAGE.md" or src.startswith(raw), f"Relative storefront image: {src}"
+        data = Path(path).read_bytes()
+        assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", f"Invalid WebP in {page}: {src}"
 
 properties = dict(line.split("=", 1) for line in Path("gradle.properties").read_text().splitlines()
                   if "=" in line and not line.startswith("#"))
@@ -24,7 +36,8 @@ for loader in loaders:
             assert metadata["version"] == version
             assert metadata["depends"]["minecraft"] == "1.21.1"
             assert "status" not in metadata["depends"]
-            assert "fabric-language-kotlin" in metadata["depends"]
+            assert metadata["depends"]["fabric-language-kotlin"] == ">=" + properties["fabric_kotlin_version"]
+            assert metadata["icon"] == "assets/roleplay_status/icon.png"
             assert "fzzy_config" in metadata["depends"]
             assert "META-INF/neoforge.mods.toml" not in names
             assert "net/bms/roleplay_status/fabric/FabricEntrypoint.class" in names
@@ -36,6 +49,8 @@ for loader in loaders:
             deps = {d["modId"]: d for d in metadata["dependencies"]["roleplay_status"]}
             assert deps["fzzy_config"]["type"] == "required"
             assert deps["kotlinforforge"]["type"] == "required"
+            assert metadata["loaderVersion"] == deps["kotlinforforge"]["versionRange"] == f"[{properties['kotlin_for_forge_version']},)"
+            assert mod["logoFile"] == "assets/roleplay_status/icon.png"
             assert deps["minecraft"]["versionRange"] == "[1.21.1]"
             assert "status" not in deps or deps["status"]["type"] == "incompatible"
             assert "fabric.mod.json" not in names
@@ -43,6 +58,8 @@ for loader in loaders:
             assert not any(n.startswith("net/bms/roleplay_status/fabric/") for n in names)
         for feature in ("dice/DiceCommands", "dice/DiceExpression", "dice/DicePayload", "dice/DieGeometry", "client/DiceOverlay", "client/DicePositionScreen", "client/DicePanelLayout", "config/DiceConfig"):
             assert f"net/bms/roleplay_status/{feature}.class" in names, f"Missing dice feature: {feature}"
+        for feature in ("state/Presence", "client/ActivityScreen"):
+            assert f"net/bms/roleplay_status/{feature}.class" in names
         screen = jar.read("net/bms/roleplay_status/client/RoleplayStatusScreen.class")
         for symbol in ("\u2713", "\u2026", "\u2039", "\u203a"):
             assert symbol.encode("utf-8") in screen, f"Missing UI symbol: {symbol!a}"
@@ -52,20 +69,23 @@ for loader in loaders:
         assert "\u00c2\u00a7".encode("utf-8") not in config, "Corrupted config label validator"
         indicator_font = json.loads(jar.read("assets/roleplay_status/font/indicator.json"))
         bitmap, spacing = indicator_font["providers"]
-        assert bitmap["type"] == "bitmap" and len(bitmap["chars"][0]) == 10
+        assert bitmap["type"] == "bitmap" and len(bitmap["chars"][0]) == 38
         assert "assets/roleplay_status/textures/font/indicator.png" in names
-        assert sorted(spacing["advances"].values()) == [1, 4]
+        assert sorted(spacing["advances"].values()) == [1, 2, 4]
         assert "net/bms/roleplay_status/client/TabIndicator.class" in names
-        assert "assets/roleplay_status/icon.png" in names
+        icon = "assets/roleplay_status/icon.png"
+        assert jar.read(icon) == (Path("src/main/resources") / icon).read_bytes(), "Outdated icon"
+        for feature in ("waypoint/WaypointCommands", "waypoint/WaypointShare", "client/SavedWaypointCommands", "config/WaypointConfig"):
+            assert f"net/bms/roleplay_status/{feature}.class" in names, f"Missing waypoint feature: {feature}"
         assert "net/bms/roleplay_status/state/StatusData.class" in names
         mixins = json.loads(jar.read("roleplay_status.mixins.json"))
         assert mixins["mixins"] == ["SleepStatusMixin"]
         assert mixins["client"] == [
-        "PlayerTabOverlayMixin",
-        "ChatComponentAccessor",
-        "ClientSuggestionProviderMixin",
-        "ClientPacketListenerMixin",
-    ]
+            "PlayerTabOverlayMixin",
+            "ChatComponentAccessor",
+            "ClientSuggestionProviderMixin",
+            "ClientPacketListenerMixin",
+        ]
         assert not any(n.startswith(("de/maxhenkel/", "me/fzzyhmstrs/")) for n in names)
         assert not any(b"de/maxhenkel/status" in jar.read(n) for n in names if n.endswith(".class")), "Status references remain"
     print(f"Verified standalone {loader}: {file}")

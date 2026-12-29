@@ -34,7 +34,7 @@ class StatusPayloadTest {
     @Test void roundTripsClientSelectionAndProtocolHandshake() {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
-            var change = new StatusPayloads.Change(StatusCatalog.OPEN_RP, true);
+            var change = new StatusPayloads.Change(StatusCatalog.OPEN_RP, true, 15);
             StatusPayloads.INSTANCE.getCHANGE_CODEC().encode(buf, change);
             assertEquals(change, StatusPayloads.INSTANCE.getCHANGE_CODEC().decode(buf));
             var hello = new StatusPayloads.Hello(StatusPayloads.PROTOCOL);

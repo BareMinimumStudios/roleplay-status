@@ -20,6 +20,16 @@ object WaypointShare {
     }
 
     @JvmStatic
+    fun suggestRecipients(names: Collection<String>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
+        val input = builder.remaining
+        val offset = input.lastIndexOf(' ') + 1
+        val chosen = input.take(offset).lowercase().split(' ').filter(String::isNotEmpty).toSet()
+        val active = builder.createOffset(builder.start + offset)
+        if (chosen.size >= MAX_PRIVATE_RECIPIENTS) return active.buildFuture()
+        return SharedSuggestionProvider.suggest(names.filterNot { it.lowercase() in chosen }, active)
+    }
+
+    @JvmStatic
     fun suggestPlayers(names: Collection<String>, builder: SuggestionsBuilder): CompletableFuture<Suggestions> {
         val remaining = builder.remaining
         if (!remaining.startsWith('"') || remaining.drop(1).contains('"')) {
@@ -27,10 +37,10 @@ object WaypointShare {
         }
 
         val partialStart = remaining.lastIndexOf(' ').coerceAtLeast(0) + 1
-        val selected = remaining.substring(1, partialStart).trim().split(' ').filter(String::isNotEmpty)
+        val selected = remaining.substring(1, partialStart).lowercase().split(" ").filter(String::isNotEmpty).toSet()
         val group = builder.createOffset(builder.start + partialStart)
         val candidates = if (selected.size >= MAX_PRIVATE_RECIPIENTS) emptyList() else names.filter { name ->
-            selected.none { it.equals(name, ignoreCase = true) }
+            name.lowercase() !in selected
         }
         return SharedSuggestionProvider.suggest(candidates, group)
     }
@@ -39,7 +49,7 @@ object WaypointShare {
     fun label(raw: String): String? {
         val clean = raw.trim()
         if (clean.isEmpty() || clean.codePointCount(0, clean.length) > MAX_LABEL_LENGTH) return null
-        if (clean.any { it == ':' || it == '\u00a7' || it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt() }) return null
+        if (clean.codePoints().anyMatch { it == ':'.code || it == 0xA7 || Character.isISOControl(it) || Character.getType(it) == Character.FORMAT.toInt() }) return null
         return clean
     }
 

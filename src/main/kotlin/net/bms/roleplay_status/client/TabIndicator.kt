@@ -13,12 +13,19 @@ object TabIndicator {
 
     private const val ACTIVITY_SPACER = "\ue001"
 
-    @JvmStatic @JvmOverloads fun decorate(original: Component, label: String, rgb: Int, activity: Boolean = false, shapeOverride: Int = -1, showLabel: Boolean = false): Component {
+    @JvmStatic @JvmOverloads fun decorate(original: Component, label: String, rgb: Int, activity: Boolean = false, shapeOverride: Int = -1, showLabel: Boolean = false, size: Int = 2): Component {
         if (color(original) != null) return original
-        val marker = if (shapeOverride in 0..7) (0xE010 + shapeOverride).toChar().toString()
-            else if (activity) ACTIVITY_SPACER else SPACER
-        // The left-half bitmap advances six pixels. The other bitmaps advance nine.
-        val padding = if (shapeOverride == IndicatorShapes.LEFT) "\ue003" else "\ue002"
+        val shape = if (shapeOverride in 0..11) shapeOverride else if (activity) IndicatorShapes.RIGHT else IndicatorShapes.SOLID
+        val marker = when {
+            size == 2 && shapeOverride < 0 -> if (activity) ACTIVITY_SPACER else SPACER
+            else -> (when (size) { 1 -> 0xE030; 3 -> 0xE050; else -> 0xE010 } + shape).toChar().toString()
+        }
+        val padding = when {
+            shape == IndicatorShapes.LEFT -> "\ue003"
+            size == 1 -> "\ue004"
+            size == 3 -> ""
+            else -> "\ue002"
+        }
         val spacer = Component.literal(marker + padding).withStyle {
             it.withFont(FONT).withColor(rgb and 0xFFFFFF)
                 .withHoverEvent(HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(label)))
@@ -29,10 +36,17 @@ object TabIndicator {
         return result
     }
 
+    private fun glyphShape(code: Int): Int? = when (code) {
+        in 0xE010..0xE01B -> code - 0xE010
+        in 0xE030..0xE03B -> code - 0xE030
+        in 0xE050..0xE05B -> code - 0xE050
+        else -> null
+    }
+
     @JvmStatic fun shape(text: Component): Int {
         val marker = text.siblings.firstOrNull()?.string?.take(1) ?: return IndicatorShapes.SOLID
         if (marker == ACTIVITY_SPACER) return IndicatorShapes.RIGHT
-        return if (marker.length == 1 && marker[0].code in 0xE010..0xE017) marker[0].code - 0xE010 else IndicatorShapes.SOLID
+        return marker.firstOrNull()?.let { glyphShape(it.code) } ?: IndicatorShapes.SOLID
     }
 
     @JvmStatic fun isActivity(text: Component): Boolean =
@@ -41,7 +55,7 @@ object TabIndicator {
     @JvmStatic fun color(text: Component): Int? {
         val spacer = text.siblings.firstOrNull() ?: return null
         val marker = spacer.string.take(1)
-        val valid = marker == SPACER || marker == ACTIVITY_SPACER || (marker.length == 1 && marker[0].code in 0xE010..0xE017)
+        val valid = marker == SPACER || marker == ACTIVITY_SPACER || (marker.length == 1 && glyphShape(marker[0].code) != null)
         if (spacer.style.font != FONT || !valid) return null
         return spacer.style.color?.value
     }

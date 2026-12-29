@@ -1,8 +1,18 @@
 # Roleplay Status configuration
 
-Open **U â†’ Configure**. Fzzy Config 0.7.7 provides eight named sections, each with a label and an opaque RGB color picker. The server controls the configuration. The default editing permission is operator level 2; ordinary players can view it but cannot submit server changes.
+Open **U → Configure**. Fzzy Config 0.7.7 provides eight standard sections and four optional slots, each with a label and an opaque RGB color picker. The server controls the configuration. The default editing permission is operator level 2; ordinary players can view it but cannot submit server changes.
 
 Accepted in-game changes apply live, update the status screen and icons, and sync through Fzzy Config. Player choices and No Sleep use the standalone server-validated Roleplay Status protocol. They persist per world in `data/roleplay_status.dat`, independently of the label/color config.
+
+Choose **Permanent** or cycle through **5, 15, 30 and 60 minutes** before clicking a status. A temporary choice ends when time runs out or you disconnect. Your permanent choice stays saved.
+
+Operators can enable **four custom slots** and choose a name and color for each. **Automatic AFK** is off by default. When enabled, inactivity shows Busy / AFK until you return. A temporary timer keeps running while you’re away.
+
+Under **Configure → Accessibility**, choose small, standard or large Tab badges and optional outlines. Colorblind mode takes priority and assigns a distinct shape to each slot.
+
+The server reads `afkMinutes` (0 disables, 1–120 enables) and `customOne` through `customFour` in `statuses.json`. Each slot has an `enabled` flag and an `appearance` section with a label and color. Disabled custom choices display Out of Character. Timers and automatic AFK are session-only. No Sleep stays independent.
+
+Client settings in `accessibility.json` include `badgeSize` (1, 2 or 3), `outlined`, `reducedMotion` and `diceSeconds` (default 4). Install matching protocol 4 builds on the server and clients.
 
 ## JSON file
 
@@ -70,7 +80,25 @@ Position and size are personal settings, also available under **Configure → Ac
 They save locally and adapt to resolution and GUI scale changes. The panel automatically
 fits within your screen. This does not change chat results or anyone else's HUD.
 
-## Roleplay waypoints
+## Share a meeting point
+
+Press **Right Alt** or open **U → Waypoints**. Search your saved Xaero points by name or dimension and select one. Click **Players**, select up to 16 people, then **Use selected players → Share privately**. Leave the names empty for **Share nearby**.
+
+| Send | Example |
+| --- | --- |
+| Saved point to friends | `/rpwaypoint share "Lantern Gate" "minecraft:overworld" Alex Sam` |
+| Saved point to nearby players | `/rpwaypoint nearby "Lantern Gate" "minecraft:overworld"` |
+| Specific coordinates to friends | `/rpwaypoint shareat "Portal" "minecraft:the_nether" 120 64 -30 Alex Sam` |
+| Specific coordinates to nearby players | `/rpwaypoint nearbyat "Bridge" "minecraft:overworld" 120 64 -30` |
+| Your current position | `/rpwaypoint nearby Lantern Gate` or `/rpwaypoint share Alex Lantern Gate` |
+
+Press **Tab** after the subcommand to find a waypoint. Press Space and Tab for the dimension, then repeat for each private recipient. Keep the quotes around the point and dimension. The two coordinate forms also accept a new name. Use `~ ~ ~` for your position.
+
+**Nearby** means other players within **5 blocks of you** in your dimension, even if the point is elsewhere. Operators can adjust the radius from 1 to 256 blocks and the three-second cooldown. Saved and explicit positions require **Allow sharing other coordinates**, enabled in new configs.
+
+Everyone receives coordinates in chat. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. Existing player-first commands, quoted groups and `/rpwaypoint saved Alex "Lantern Gate"` still work.
+
+## Earlier waypoint syntax
 
 Share a named meeting point or landmark. Recipients get the coordinates in chat. Xaero’s Minimap can import shares in the Overworld, Nether, and End. Custom dimensions receive coordinates only.
 
@@ -105,6 +133,11 @@ Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
 Operators can change the **1–256 block** nearby range, the cooldown (**three seconds** by default), or whether sharing is enabled under **U → Configure → Waypoint sharing**. Settings are stored in `config/roleplay_status/waypoints.json`.
 
 ## Nearby dice rolls
+
+Use `/roll adv+3 Perception` to keep the higher of two d20s and add three, or `/roll dis Stealth` to keep the lower one. **U → Roll history** searches the latest 30 rolls you received this session. Disconnecting clears the list.
+
+**Reduced motion** shows the result without spinning. Set the display time to 2–10 seconds under **Configure → Accessibility**. Turning the panel off leaves chat and history available.
+
 
 Use `/roll` (defaults to d20), `/roll d20`, `/roll 2d6`, or `/roll 1d20+3 Stealth check`.
 The reason is optional. Supported dice: d2, d4, d6, d8, d10, d12, d20 and d100;

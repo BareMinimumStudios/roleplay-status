@@ -5,7 +5,7 @@ plugins {
     kotlin("jvm") apply false
     id("fabric-loom") apply false
     id("net.neoforged.moddev") apply false
-    id("dev.mixinmcp.decompile") version "1.5.0" apply false
+    id("dev.mixinmcp.decompile") version "1.7.1" apply false
 }
 
 allprojects {
@@ -59,7 +59,11 @@ subprojects {
     }
     tasks.withType<Test>().configureEach { useJUnitPlatform() }
     tasks.withType<ProcessResources>().configureEach {
-        val metadata = mapOf("version" to project.version.toString())
+        val metadata = mapOf(
+            "version" to project.version.toString(),
+            "fabricKotlin" to project.providers.gradleProperty("fabric_kotlin_version").get(),
+            "forgeKotlin" to project.providers.gradleProperty("kotlin_for_forge_version").get()
+        )
         filteringCharset = "UTF-8"
         inputs.properties(metadata)
         filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml")) {

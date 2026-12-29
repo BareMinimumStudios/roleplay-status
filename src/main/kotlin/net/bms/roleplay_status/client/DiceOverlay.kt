@@ -19,20 +19,25 @@ object DiceOverlay {
     private data class Entry(val packet: DicePayload, val start: Long)
     private val pending = ArrayDeque<DicePayload>()
     private var active: Entry? = null
-    fun clear() { pending.clear(); active=null }
+    private val recent = ArrayDeque<DicePayload>()
+    fun history() = recent.toList()
+    fun clear() { recent.clear(); clearAnimation() }
+    private fun clearAnimation() { pending.clear(); active = null }
     fun accept(packet: DicePayload) {
+        if (recent.size == 30) recent.removeLast()
+        recent.addFirst(packet)
         if (!ClientStatusRuntime.diceAnimations()) return
         if (pending.size < 8) pending.addLast(packet)
     }
     fun render(g: GuiGraphics) {
         val mc = Minecraft.getInstance()
-        if (!ClientStatusRuntime.diceAnimations() || mc.player == null) { clear(); return }
+        if (!ClientStatusRuntime.diceAnimations() || mc.player == null) { clearAnimation(); return }
         val now=System.nanoTime()
-        if (active != null && (now-active!!.start)/1e9 >= 3.5) active=null
+        if (active != null && (now-active!!.start)/1e9 >= ClientStatusRuntime.diceSeconds()) active=null
         if (active == null && pending.isNotEmpty()) active=Entry(pending.removeFirst(),now)
         val entry=active ?: return
         if(mc.options.hideGui || mc.screen != null) return
-        val age=(now-entry.start)/1e9
+        val age = if (ClientStatusRuntime.reducedMotion()) 1.2 else (now-entry.start)/1e9
         drawPanel(g, entry.packet, age, DicePanelLayout.bounds(g.guiWidth(), g.guiHeight(),
             ClientStatusRuntime.dicePanelX(), ClientStatusRuntime.dicePanelY(), ClientStatusRuntime.dicePanelScale()))
     }

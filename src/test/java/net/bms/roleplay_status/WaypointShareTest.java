@@ -10,6 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import net.bms.roleplay_status.client.SavedWaypointCommands;
+import net.bms.roleplay_status.client.SavedWaypointCommands.Waypoint;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -22,7 +25,13 @@ class WaypointShareTest {
     void parsesEverySupportedCommandForm() {
         var dispatcher = new CommandDispatcher<CommandSourceStack>();
         WaypointCommands.INSTANCE.register(dispatcher);
+        assertEquals(1, dispatcher.getRoot().getChildren().size());
         for (String command : new String[] {
+            "rpwaypoint share \"Lantern Gate\" \"minecraft:overworld\" Alex Sam",
+            "rpwaypoint shareat \"Lantern Gate\" \"minecraft:the_nether\" 12 64 -8 Alex Sam",
+            "rpwaypoint shareat Home \"minecraft:overworld\" ~ ~ ~ Alex",
+            "rpwaypoint nearby \"Lantern Gate\" \"minecraft:overworld\"",
+            "rpwaypoint nearbyat \"Lantern Gate\" \"minecraft:the_end\" 12 64 -8",
             "rpwaypoint share Alex Lantern Gate",
             "rpwaypoint share \"Alex Sam\" Lantern Gate",
             "rpwaypoint shareat \"Alex Sam\" 120 64 -30 Lantern Gate",
@@ -37,6 +46,51 @@ class WaypointShareTest {
             assertFalse(parsed.getReader().canRead(), command);
             assertNotNull(parsed.getContext().getCommand(), command);
         }
+    }
+
+    @Test
+    void duplicateRecipientsDoNotExhaustCompletionSlots() {
+        String input = "\"" + "Alex alex ".repeat(8) + "S";
+        var suggestions = WaypointShare.suggestPlayers(
+            List.of("Alex", "Sam"), new SuggestionsBuilder(input, 0)
+        ).join().getList();
+        assertEquals(1, suggestions.size());
+        assertEquals("Sam", suggestions.getFirst().getText());
+    }
+
+    private static List<String> completions(String input) {
+        var gate = new Waypoint("Lantern Gate", ResourceLocation.parse("minecraft:overworld"), new BlockPos(1, 2, 3));
+        var future = SavedWaypointCommands.suggestFrom(input, () -> Map.of("Lantern Gate", gate), () -> List.of("Alex", "Sam"));
+        return future == null ? null : future.join().getList().stream().map(s -> s.apply(input)).toList();
+    }
+
+    @Test void waypointFirstAndNearbyCompleteWithoutMarkers() {
+        for (var mode : List.of("share", "nearby", "shareat", "nearbyat")) {
+            String start = "/rpwaypoint " + mode + " ";
+            assertTrue(completions(start + "gate").contains(start + "\"Lantern Gate\""));
+        }
+        for (var mode : List.of("share", "nearby")) {
+            String input = "/rpwaypoint " + mode + " \"Lantern Gate\" ";
+            assertEquals(List.of(input + "\"minecraft:overworld\""), completions(input + "over"));
+        }
+        String prefix = "/rpwaypoint share \"Lantern Gate\" \"minecraft:overworld\" Alex ";
+        assertEquals(List.of(prefix + "Sam"), completions(prefix + "S"));
+        assertTrue(completions(prefix.replace("share", "nearby")).isEmpty());
+        assertNull(completions("/rpwaypoint shareat \"Gate\" \"minecraft:overworld\" 1 2 3 A"));
+        assertNull(completions("/rpwaypoint nearbyat \"Lantern Gate\" \"minecraft:overworld\" 1 "));
+        assertEquals(List.of("/rpwaypoint share Alex \"Lantern Gate\""), completions("/rpwaypoint share Alex gate"));
+        assertEquals(List.of("/rpwaypoint nearbyat 1 2 3 Lantern Gate"), completions("/rpwaypoint nearbyat 1 2 3 gate"));
+    }
+
+    @Test
+    void recipientCompletionPreservesEarlierPlayers() {
+        var input = "Alex S";
+        var options = WaypointShare.suggestRecipients(List.of("Alex", "Sam", "Pat"),
+            new SuggestionsBuilder(input, 0)).join().getList();
+        assertEquals(1, options.size());
+        assertEquals("Alex Sam", options.getFirst().apply(input));
+        assertTrue(WaypointShare.suggestRecipients(List.of("Alex"),
+            new SuggestionsBuilder("aLeX ", 0)).join().isEmpty());
     }
 
     @Test
@@ -76,6 +130,10 @@ class WaypointShareTest {
     void rejectsLabelsThatCanBreakTheChatFormat() {
         assertEquals("Lantern Gate", WaypointShare.label(" Lantern Gate "));
         assertNull(WaypointShare.label("Gate:12"));
+        assertNull(WaypointShare.label("Gate" + Character.toString(0xE0061)));
+        var flag = Character.toString(0x1F6A9);
+        assertEquals(flag.repeat(48), WaypointShare.label(flag.repeat(48)));
+        assertNull(WaypointShare.label(flag.repeat(49)));
         assertNull(WaypointShare.label("Gate\nMarket"));
         assertNull(WaypointShare.label("Gate\u00a7a"));
         assertNull(WaypointShare.label("x".repeat(49)));

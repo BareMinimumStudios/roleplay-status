@@ -1,7 +1,12 @@
 # Project page media
 
-- `dice-shapes.webp`: labeled renderer geometry preview of the supported die types.
-- `dice-animation.webp`: illustrative HUD animation generated from the renderer geometry, not captured gameplay.
+The 2.0.7 captures come from Minecraft 1.21.1 on a local Fabric server with Xaero’s Minimap. Each full frame retains the original 1440 × 900 Minecraft pixels. The players and waypoints are local test data.
+
+- `status-menu.webp` and `colorblind-menu.webp` show the duration control and colorblind shapes.
+- `roll-history.webp` shows real server rolls. `dice-animation.webp` contains 26 in-game frames with a final pause for the result.
+- `waypoint-completion.webp` shows the actual Tab lists for saved points, dimensions and recipients.
+- `waypoint-picker.webp` cycles through three actual screenshots of waypoint and recipient selection. `waypoint-private.webp` is the final still.
+- `dice-shapes.webp` is an older renderer reference, excluded from the public pages.
 
 [MODPAGE.md](../../MODPAGE.md) is the copy-ready description for both storefronts. Its image URLs use the public
 `main` branch; commit and push these assets before pasting the description into Modrinth.

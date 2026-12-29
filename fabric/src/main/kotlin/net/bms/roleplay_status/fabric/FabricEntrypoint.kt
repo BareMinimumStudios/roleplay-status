@@ -1,6 +1,7 @@
 package net.bms.roleplay_status.fabric
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.bms.roleplay_status.dice.DiceCommands
 import net.bms.roleplay_status.waypoint.WaypointCommands
 import net.bms.roleplay_status.dice.DicePayload
@@ -26,12 +27,13 @@ class FabricEntrypoint : ModInitializer {
         DiceCommands.sendAnimation = { player, packet ->
             if (ServerPlayNetworking.canSend(player, DicePayload.TYPE)) ServerPlayNetworking.send(player, packet)
         }
+        ServerTickEvents.END_SERVER_TICK.register { ServerStatuses.tick(it) }
         ServerStatuses.send = { player, packet -> ServerPlayNetworking.send(player, packet) }
         ServerPlayNetworking.registerGlobalReceiver(StatusPayloads.HELLO) { packet, context ->
             context.server().execute { ServerStatuses.hello(context.player(), packet.protocol) }
         }
         ServerPlayNetworking.registerGlobalReceiver(StatusPayloads.CHANGE) { packet, context ->
-            context.server().execute { ServerStatuses.change(context.player(), packet.status, packet.noSleep) }
+            context.server().execute { ServerStatuses.change(context.player(), packet.status, packet.noSleep, packet.minutes) }
         }
         ServerPlayConnectionEvents.JOIN.register { handler, _, _ -> ServerStatuses.join(handler.player) }
         ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> ServerStatuses.leave(handler.player); DiceCommands.leave(handler.player); WaypointCommands.leave(handler.player) }

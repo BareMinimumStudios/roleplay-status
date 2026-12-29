@@ -26,6 +26,19 @@ class AccessibilityConfig : Config(ResourceLocation.fromNamespaceAndPath(Rolepla
     @Translatable.Desc("Show a short dice animation for nearby rolls. Chat results always appear, even with animations disabled.")
     var diceAnimations = ValidatedBoolean(true)
 
+    @Translatable.Name("Dice display duration (seconds)")
+    var diceSeconds = ValidatedInt(4, 10, 2)
+    @Translatable.Name("Reduced motion")
+    @Translatable.Desc("Show the result immediately without spinning the dice.")
+    var reducedMotion = ValidatedBoolean(false)
+
+    @Translatable.Name("Tab badge size")
+    @Translatable.Desc("1 for small, 2 for standard or 3 for large.")
+    var badgeSize = ValidatedInt(2, 3, 1)
+    @Translatable.Name("Outlined badges")
+    @Translatable.Desc("Use hollow badges instead of solid squares. Colorblind shapes take priority.")
+    var outlined = ValidatedBoolean(false)
+
     @Translatable.Name("Dice panel horizontal position")
     @Translatable.Desc("0 is the left edge, 100 is the right edge. You can also drag the panel using Position dice on the U screen.")
     var dicePanelX = ValidatedInt(0, 100, 0)

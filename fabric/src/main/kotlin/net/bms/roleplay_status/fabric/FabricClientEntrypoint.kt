@@ -19,6 +19,7 @@ class FabricClientEntrypoint : ClientModInitializer {
         }
         HudRenderCallback.EVENT.register { graphics, _ -> DiceOverlay.render(graphics) }
         KeyBindingHelper.registerKeyBinding(ClientStatusRuntime.KEY)
+        KeyBindingHelper.registerKeyBinding(ClientStatusRuntime.WAYPOINT_KEY)
         ClientStatusRuntime.sendChange = { ClientPlayNetworking.send(it) }
         ClientStatusRuntime.sendHello = {
             if (ClientPlayNetworking.canSend(StatusPayloads.HELLO)) ClientPlayNetworking.send(StatusPayloads.Hello())

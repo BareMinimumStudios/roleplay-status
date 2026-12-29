@@ -3,7 +3,7 @@ package net.bms.roleplay_status.client
 import kotlin.math.abs
 import net.bms.roleplay_status.StatusCatalog
 
-/** Eight distinct silhouettes; no status requires color recognition in accessibility mode. */
+/** Twelve distinct silhouettes; no status requires color recognition in accessibility mode. */
 object IndicatorShapes {
     const val SIZE = 6
     const val SOLID = 0
@@ -25,7 +25,7 @@ object IndicatorShapes {
             StatusCatalog.NEW -> TRIANGLE
             StatusCatalog.RECORDING -> RIGHT
             StatusCatalog.STREAMING -> LEFT
-            else -> OUTLINE
+            else -> StatusCatalog.customIds.indexOf(id).let { if (it < 0) OUTLINE else 8 + it }
         }
     }
 
@@ -39,6 +39,10 @@ object IndicatorShapes {
             TRIANGLE -> abs(2 * x - 5) <= y + 1
             RIGHT -> x >= 3
             LEFT -> x < 3
+            8 -> x == y || x + y == 5
+            9 -> x == 0 || x == 5
+            10 -> y == 0 || y == 5 || x == y || x + y == 5
+            11 -> x == 0 || y == 5
             else -> true
         }
     }

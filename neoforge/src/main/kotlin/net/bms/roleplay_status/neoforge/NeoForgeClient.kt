@@ -18,7 +18,10 @@ object NeoForgeClient {
         bus.addListener<FMLClientSetupEvent> { event ->
             event.enqueueWork { ClientStatusRuntime.initialize() }
         }
-        bus.addListener<RegisterKeyMappingsEvent> { it.register(ClientStatusRuntime.KEY) }
+        bus.addListener<RegisterKeyMappingsEvent> {
+            it.register(ClientStatusRuntime.KEY)
+            it.register(ClientStatusRuntime.WAYPOINT_KEY)
+        }
         NeoForge.EVENT_BUS.addListener<RenderGuiEvent.Post> { event -> DiceOverlay.render(event.guiGraphics) }
         ClientStatusRuntime.sendChange = { PacketDistributor.sendToServer(it) }
         ClientStatusRuntime.sendHello = { PacketDistributor.sendToServer(StatusPayloads.Hello()) }

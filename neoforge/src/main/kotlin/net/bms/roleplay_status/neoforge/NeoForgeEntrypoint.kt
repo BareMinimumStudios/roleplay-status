@@ -1,6 +1,7 @@
 package net.bms.roleplay_status.neoforge
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.bms.roleplay_status.dice.DiceCommands
 import net.bms.roleplay_status.waypoint.WaypointCommands
 import net.bms.roleplay_status.dice.DicePayload
@@ -28,6 +29,7 @@ class NeoForgeEntrypoint(bus: IEventBus) {
         DiceCommands.sendAnimation = { player, packet ->
             if (player.connection.hasChannel(DicePayload.TYPE)) PacketDistributor.sendToPlayer(player, packet)
         }
+        NeoForge.EVENT_BUS.addListener<ServerTickEvent.Post> { ServerStatuses.tick(it.server) }
         ServerStatuses.send = { player, packet -> PacketDistributor.sendToPlayer(player, packet) }
         bus.addListener<RegisterPayloadHandlersEvent> { event ->
             event.registrar("1").optional().playToClient(DicePayload.TYPE, DicePayload.CODEC) { packet, context ->
@@ -38,7 +40,7 @@ class NeoForgeEntrypoint(bus: IEventBus) {
                 context.enqueueWork { ServerStatuses.hello(context.player() as ServerPlayer, packet.protocol) }
             }
             registrar.playToServer(StatusPayloads.CHANGE, StatusPayloads.CHANGE_CODEC) { packet, context ->
-                context.enqueueWork { ServerStatuses.change(context.player() as ServerPlayer, packet.status, packet.noSleep) }
+                context.enqueueWork { ServerStatuses.change(context.player() as ServerPlayer, packet.status, packet.noSleep, packet.minutes) }
             }
             registrar.playToClient(StatusPayloads.READY, StatusPayloads.READY_CODEC) { packet, context ->
                 context.enqueueWork { NeoForgeClient.ready(packet) }

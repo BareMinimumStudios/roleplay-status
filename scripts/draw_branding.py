@@ -9,20 +9,20 @@ BRAND = ROOT / "docs" / "branding"
 MEDIA = ROOT / "docs" / "media"
 CHARCOAL = "#1A1A1A"
 IVORY = "#F2F2F2"
-TEAL = "#68CDD1"
+
+
+
+INK = "#000000"
+WHITE = "#FFFFFF"
 
 
 def emblem():
-    image = Image.new("RGB", (32, 32), CHARCOAL)
+    image = Image.new("RGB", (32, 32), INK)
     draw = ImageDraw.Draw(image)
-    draw.polygon([(1, 3), (3, 1), (28, 1), (30, 3), (30, 28), (28, 30),
-                  (3, 30), (1, 28)], fill="#243637")
-    draw.polygon([(5, 6), (26, 6), (26, 21), (16, 21), (9, 27), (9, 21),
-                  (5, 21)], fill=IVORY)
-    draw.rectangle((8, 10, 11, 13), fill="#24545A")
-    draw.rectangle((14, 10, 23, 12), fill=CHARCOAL)
-    draw.rectangle((14, 15, 21, 17), fill="#24545A")
-    draw.rectangle((23, 23, 26, 26), fill=TEAL)
+    draw.rounded_rectangle((3, 4, 28, 23), radius=4, fill=WHITE)
+    draw.polygon([(7, 22), (7, 28), (14, 22)], fill=WHITE)
+    draw.polygon([(8, 14), (10, 12), (14, 16), (21, 9),
+                  (23, 11), (14, 20)], fill=INK)
     return image
 
 
@@ -41,19 +41,37 @@ def svg_for(image):
     return "\n".join(lines + ["</svg>", ""])
 
 
-def banner(mark, regular, bold):
-    image = Image.new("RGB", (1600, 480), CHARCOAL)
+GLYPHS = {
+    "modrinth": (124, 198, 443, 357, 349, 85, 443, 198, 124),
+    "curseforge": (511, 255, 126, 60, 56, 124, 206, 391, 0),
+    "guide": (0, 495, 313, 273, 273, 273, 471, 56, 0),
+    "source": (0, 8, 76, 146, 273, 146, 100, 32, 0),
+    "community": (0, 511, 257, 341, 257, 495, 112, 96, 0),
+}
+
+
+def buttons(bold):
+    for key, width in zip(GLYPHS, (126, 145, 97, 108, 144), strict=True):
+        image = Image.new("RGB", (width, 30), INK)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((0, 0, 29, 29), fill=WHITE)
+        for y, row in enumerate(GLYPHS[key]):
+            for x in range(9):
+                if row & (256 >> x):
+                    draw.rectangle((6 + x*2, 6 + y*2, 7 + x*2, 7 + y*2), fill=INK)
+        draw.text(((width + 30)//2, 15), key.upper(), font=bold(12), fill=WHITE, anchor="mm")
+        image.save(BRAND / f"{key}.webp", lossless=True, method=6)
+
+
+def banner(mark, bold):
+    image = Image.new("RGB", (1800, 480), INK)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 1599, 7), fill=TEAL)
-    draw.rectangle((0, 471, 1599, 479), fill="#24545A")
-    for i, size in enumerate((8, 12, 16, 20, 24)):
-        x = 1390 + i * 29
-        y = 345 - i * 21
-        draw.rectangle((x, y, x + size, y + size), fill="#294142")
-    image.paste(mark.resize((288, 288), Image.Resampling.NEAREST), (108, 96))
-    draw.rectangle((446, 106, 449, 374), fill="#3B6263")
-    draw.text((497, 151), "BARE MINIMUM STUDIOS", font=regular(27), fill=TEAL)
-    draw.text((491, 194), "Roleplay Status", font=bold(111), fill=IVORY)
+    font = bold(148)
+    title = "Roleplay Status"
+    left, top, right, bottom = draw.textbbox((0, 0), title, font=font)
+    start = (image.width - (right - left) - 288) // 2
+    image.paste(mark.resize((256, 256), Image.Resampling.NEAREST), (start, 120))
+    draw.text((start + 288 - left, 240 - (top + bottom)//2), title, font=font, fill=WHITE)
     return image
 
 
@@ -69,13 +87,13 @@ def comparison(regular, bold):
     image = Image.new("RGB", (width, height), CHARCOAL)
     draw = ImageDraw.Draw(image)
     draw.text((28, 23), "Tab indicators", font=bold(36), fill=IVORY)
-    draw.text((30, 73), "Minecraft screenshots", font=regular(20), fill=TEAL)
+    draw.text((30, 73), "Minecraft screenshots", font=regular(20), fill=IVORY)
     top = 111
     for (title, subtitle, _), capture in zip(rows, captures):
         bottom = top + capture.height + 90
-        draw.rounded_rectangle((18, top, width - 18, bottom), radius=8, fill="#242B2C")
+        draw.rounded_rectangle((18, top, width - 18, bottom), radius=8, fill="#242424")
         draw.text((40, top + 9), title, font=bold(25), fill=IVORY)
-        draw.text((40, top + 42), subtitle, font=regular(19), fill="#BCD0D0")
+        draw.text((40, top + 42), subtitle, font=regular(19), fill="#CCCCCC")
         image.paste(capture, ((width - capture.width) // 2, top + 70))
         top = bottom + 18
     return image
@@ -95,7 +113,9 @@ def main():
     mark.resize((128, 128), Image.Resampling.NEAREST).save(
         ROOT / "src/main/resources/assets/roleplay_status/icon.png", optimize=True
     )
-    banner(mark, regular, bold).save(BRAND / "roleplay-status-banner.webp", lossless=True, method=6, exact=True)
+
+    buttons(bold)
+    banner(mark, bold).save(BRAND / "roleplay-status-banner.webp", lossless=True, method=6, exact=True)
     comparison(regular, bold).save(MEDIA / "tab-accessibility-comparison.webp", lossless=True, method=6, exact=True)
 
 

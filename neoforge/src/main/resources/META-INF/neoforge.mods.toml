@@ -1,12 +1,12 @@
 modLoader="kotlinforforge"
-loaderVersion="[5.11,)"
+loaderVersion="[${forgeKotlin},)"
 license="BML-1.1"
 [[mods]]
 modId="roleplay_status"
 version="${version}"
 displayName="Roleplay Status"
 authors="pokesmells, Bare Minimum Studios"
-description="Standalone roleplay statuses, player indicators, and server-owned labels and colors."
+description="Show your status in Tab, roll dice nearby, and share waypoints with other players."
 logoFile="assets/roleplay_status/icon.png"
 [[mixins]]
 config="roleplay_status.mixins.json"
@@ -25,7 +25,7 @@ side="BOTH"
 [[dependencies.roleplay_status]]
 modId="kotlinforforge"
 type="required"
-versionRange="[5.11,)"
+versionRange="[${forgeKotlin},)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.roleplay_status]]

@@ -9,6 +9,8 @@ import me.fzzyhmstrs.fzzy_config.api.FileType
 import me.fzzyhmstrs.fzzy_config.config.Config
 import me.fzzyhmstrs.fzzy_config.config.ConfigSection
 import me.fzzyhmstrs.fzzy_config.util.Translatable
+import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedBoolean
+import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedColor
 import me.fzzyhmstrs.fzzy_config.validation.misc.ValidatedString
 import net.bms.roleplay_status.RoleplayStatus
@@ -39,6 +41,32 @@ class RoleplayStatusConfig : Config(ResourceLocation.fromNamespaceAndPath(Rolepl
     @Translatable.Name("Streaming")
     var streaming = StatusEntry("Streaming", 0x3B82F6)
 
+    @Translatable.Name("Automatic AFK (minutes)")
+    @Translatable.Desc("Show Busy / AFK after inactivity. Set to zero to disable.")
+    var afkMinutes = ValidatedInt(0, 120, 0)
+
+    @Translatable.Name("Custom status 1")
+    var customOne = CustomEntry()
+    @Translatable.Name("Custom status 2")
+    var customTwo = CustomEntry()
+    @Translatable.Name("Custom status 3")
+    var customThree = CustomEntry()
+    @Translatable.Name("Custom status 4")
+    var customFour = CustomEntry()
+
+    class CustomEntry : ConfigSection() {
+        @Translatable.Name("Enabled")
+        var enabled = ValidatedBoolean(false)
+        @Translatable.Name("Appearance")
+        var appearance = StatusEntry("Custom", 0xFFFFFF)
+    }
+
+    private fun slots() = listOf(customOne, customTwo, customThree, customFour)
+    fun enabled(id: String): Boolean {
+        val index = StatusCatalog.customIds.indexOf(id)
+        return if (index < 0) StatusCatalog.isAllowed(id) else slots()[index].enabled.get()
+    }
+
     override fun fileType() = FileType.JSON
     override fun defaultPermLevel() = 2
     private fun entries() = listOf(
@@ -47,7 +75,10 @@ class RoleplayStatusConfig : Config(ResourceLocation.fromNamespaceAndPath(Rolepl
         StatusCatalog.EVENT to event, StatusCatalog.NEW to newPlayer,
         StatusCatalog.RECORDING to recording, StatusCatalog.STREAMING to streaming
     )
-    fun definitions() = entries().map { (id, entry) -> entry.definition(id) }
+    fun definitions() = entries().map { (id, entry) -> entry.definition(id) } +
+        slots().mapIndexedNotNull { index, slot ->
+            if (slot.enabled.get()) slot.appearance.definition(StatusCatalog.customIds[index]) else null
+        }
     override fun onSyncClient() { clientListener(definitions()) }
     override fun onUpdateClient() { clientListener(definitions()) }
 
@@ -90,7 +121,7 @@ class RoleplayStatusConfig : Config(ResourceLocation.fromNamespaceAndPath(Rolepl
         var color = ValidatedColor((rgb ushr 16) and 255, (rgb ushr 8) and 255, rgb and 255).withDyeColorPresets()
 
         fun definition(id: String) = StatusCatalog.Definition(
-            id, StatusCatalog.sanitizeLabel(label.get(), StatusCatalog.defaultMap().getValue(id).label), color.toInt()
+            id, StatusCatalog.sanitizeLabel(label.get(), StatusCatalog.defaultMap()[id]?.label ?: "Custom"), color.toInt()
         )
 
         fun copyFrom(legacy: JsonObject, id: String) {

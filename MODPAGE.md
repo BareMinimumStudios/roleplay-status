@@ -1,52 +1,75 @@
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/roleplay-status-banner.webp?v=pixel-branding" alt="Roleplay Status pixel emblem and wordmark" width="900">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/roleplay-status-banner.webp" alt="Roleplay Status" width="1080">
 </p>
 
-<p align="center" style="text-align: center;">
-<a href="https://modrinth.com/mod/roleplay-status"><img src="https://img.shields.io/badge/Modrinth-24545A?logo=modrinth&amp;logoColor=68CDD1&amp;style=for-the-badge" alt="Modrinth" height="28"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/roleplay-status"><img src="https://img.shields.io/badge/CurseForge-24545A?logo=curseforge&amp;logoColor=68CDD1&amp;style=for-the-badge" alt="CurseForge" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status"><img src="https://img.shields.io/badge/Source-1A1A1A?logo=github&amp;logoColor=F2F2F2&amp;style=for-the-badge" alt="GitHub source" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=1A1A1A&amp;color=24545A" alt="Report an issue" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=1A1A1A&amp;color=24545A" alt="Forks" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=1A1A1A&amp;color=24545A" alt="Stars" height="28"></a>
+<p align="center">
+<a href="https://modrinth.com/mod/roleplay-status"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/roleplay-status"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
+<a href="https://github.com/BareMinimumStudios/roleplay-status/blob/main/CONFIGURATION.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
+<a href="https://github.com/BareMinimumStudios/roleplay-status"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/source.webp" width="108" height="30" alt="Source"></a>
+<a href="https://discord.gg/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/community.webp" width="144" height="30" alt="Community"></a>
 </p>
 
-<p align="center" style="text-align: center;">
-<strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client and server</strong>
+<p align="center">
+<a href="https://github.com/BareMinimumStudios/roleplay-status/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Report an issue" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/roleplay-status/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Forks" height="28"></a>
+<a href="https://github.com/BareMinimumStudios/roleplay-status/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Stars" height="28"></a>
 </p>
 
-<p align="center" style="text-align: center;">
-<a href="https://github.com/BareMinimumStudios/roleplay-status/blob/main/CONFIGURATION.md">Configuration</a> · <a href="https://discord.gg/pcRw79hwey">Discord</a>
-</p>
+<p align="center"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client &amp; Server</strong></p>
 
-# Roleplay Status
+Press **U** and choose **Open to RP**. Other players can spot your gold badge in **Tab**. Send a friend a meeting point with `/rpwaypoint share Alex Lantern Gate`, then roll `/roll d20 Perception` when you get there.
 
-Share your roleplay status in the Tab player list and roll dice with nearby players. Customize status labels and colors, choose accessible indicators, and move or resize the optional dice HUD.
+**Update the client and server together.** Roleplay Status is standalone. Install it on the server and each client. You can use all three features without Xaero’s Minimap. Adding Xaero lets you pick saved waypoints and import shared locations.
 
-Created by **pokesmells / Bare Minimum Studios**. Previously named Andromeda Status.
+## Install
 
-**Version 2 is standalone. Status by Max Henkel is no longer required.**
+**Upgrading to 2.0.7?** Update the Kotlin dependency on both the server and each client. Use Java 21 and choose the same loader on both ends.
+
+- **Fabric** — Fabric Loader 0.19.5+, Fabric API, Fabric Language Kotlin 1.14.4+kotlin.2.5.0 or newer, and Fzzy Config 0.7.7+1.21.
+- **NeoForge** — NeoForge 21.1.266+, Kotlin for Forge 5.14.0 or newer, and Fzzy Config 0.7.7+fix1+1.21+neoforge.
+
+When upgrading from the old addon, remove **Status**, **Andromeda Status**, and older **Roleplay Status** JARs. Keep your configuration files. Old Status player selections start fresh; standalone selections persist afterward.
 
 ## Choose your status
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/status-menu.webp" alt="Minecraft status screen with a five-minute duration selected" width="960">
+</p>
+
+Choose **Permanent** or cycle through **5, 15, 30 and 60 minutes** before clicking a status. A temporary choice ends when time runs out or you disconnect. Your permanent choice stays saved.
+
+Operators can enable **four custom slots** and choose a name and color for each. **Automatic AFK** is off by default. When enabled, inactivity shows Busy / AFK until you return. A temporary timer keeps running while you’re away.
+
+Under **Configure → Accessibility**, choose small, standard or large Tab badges and optional outlines. [Colorblind mode](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/colorblind-menu.webp) takes priority and assigns a distinct shape to each slot.
+
 Press **U** by default (rebindable) to open the status screen. Your selection appears beside your name in the **Tab player list**.
 
-| Status | Default indicator |
-| --- | --- |
-| In Character | Green square |
-| Out of Character | Red square |
-| Open to RP | Gold square |
-| Busy / AFK | Gray square |
-| Event | Purple square |
-| New | Cyan square |
-| Recording | Orange half-square |
-| Streaming | Blue half-square |
-
-Selections persist across server restarts. Out of Character is the default until you choose another status. A join reminder highlights your bound status key in green.
+Permanent selections persist across server restarts. Out of Character is the default until you choose another status. A join reminder highlights your bound status key in green.
 
 The **No Sleep** toggle excludes you from the players required to skip the night, respecting the server’s sleeping percentage rule.
 
+## Colorblind-friendly indicators
+
+Enable **Colorblind mode** on the U screen or through **Configure → Accessibility**. Each status gets a distinct shape, so color is not the only way to identify it.
+
+**Show status labels** adds a gray status name beside players in Tab. It works independently of colorblind mode and is off by default.
+
+These display preferences apply immediately, save locally, and are available to every player. They do not change other players’ settings.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-accessibility-comparison.webp" alt="Standard and colorblind Tab indicator comparison" width="750">
+</p>
+
+*Three original Minecraft screenshots shown in the comparison above: standard indicators, an Out of Character outline, and an Open to RP plus shape. Both colorblind examples show optional status labels.*
+
+Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-standard-original.webp) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-ooc-original.webp) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-open-rp-original.webp)
+
 ## Nearby dice rolls
+
+Use `/roll adv+3 Perception` to keep the higher of two d20s and add three, or `/roll dis Stealth` to keep the lower one. **U → Roll history** searches the latest 30 rolls you received this session. Disconnecting clears the list.
+
+**Reduced motion** shows the result without spinning. Set the display time to 2–10 seconds under **Configure → Accessibility**. Turning the panel off leaves chat and history available.
 
 Roll directly in chat, with an optional reason:
 
@@ -60,25 +83,11 @@ Supported dice: **d2, d4, d6, d8, d10, d12, d20, and d100**. Roll up to **20 dic
 
 The server generates every result and shares the total, individual rolls, modifier, and optional reason in chat. Results reach players within **25 blocks**, including the roller, in the **same dimension**. Operators can change the range through Fzzy Config.
 
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-shapes.webp" alt="Dice shapes renderer preview" width="750">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-animation.webp" alt="TrailScout rolling with advantage on the Fabric test server" width="960">
 </p>
 
-*Renderer preview, not an in-game screenshot. A d2 is a coin; d100 uses two percentile d10s.*
-
-## Optional dice animations
-
-Nearby rolls can display a short animated dice panel on your HUD, using the matching polyhedral shapes.
-
-Disable it through **U → Configure → Accessibility → Dice animations**. Animations are enabled by default, never affect the result, and can be turned off without hiding chat results.
-
-The overlay previews up to four dice at a time and uses a pair of percentile dice for d100. Chat includes every individual result.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/dice-animation.webp" alt="Dice HUD animation renderer preview" width="750">
-</p>
-
-*Animation preview generated from the renderer geometry, not a recording of Minecraft.*
+[View the in-game roll history](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/roll-history.webp)
 
 ## Move and resize the dice panel
 
@@ -90,107 +99,35 @@ Position and size are personal settings, also available under **Configure → Ac
 They save locally and adapt to resolution and GUI scale changes. The panel automatically
 fits within your screen. This does not change chat results or anyone else's HUD.
 
-## Colorblind-friendly indicators
+## Share a meeting point
 
-Enable **Colorblind mode** on the U screen or through **Configure → Accessibility**. Each status gets a distinct shape, so color is not the only way to identify it.
+Press **Right Alt** or open **U → Waypoints**. Search your saved Xaero points by name or dimension and select one. Click **Players**, select up to 16 people, then **Use selected players → Share privately**. Leave the names empty for **Share nearby**.
 
-| Status | Colorblind shape |
-| --- | --- |
-| In Character | Solid square |
-| Out of Character | Outline square |
-| Open to RP | Plus |
-| Busy / AFK | Dash |
-| Event | Diamond |
-| New | Triangle |
-| Recording | Right half-square |
-| Streaming | Left half-square |
-
-**Show status labels** adds a gray status name beside players in Tab. It works independently of colorblind mode and is off by default.
-
-These display preferences apply immediately, save locally, and are available to every player. They do not change other players’ settings.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-accessibility-comparison.webp?v=original-captures" alt="Standard and colorblind Tab indicator comparison" width="750">
+<p align="center">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/waypoint-picker.webp" alt="Selecting Lantern Gate, choosing MapKeeper and preparing a private share in Minecraft" width="960">
 </p>
 
-*Three original Minecraft screenshots shown in the comparison above: standard indicators, an Out of Character outline, and an Open to RP plus shape. Both colorblind examples show optional status labels.*
+[Open the waypoint screen at full resolution](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/waypoint-private.webp)
 
-Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-standard-original.webp) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-ooc-original.webp) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-colorblind-open-rp-original.webp)
+| Send | Example |
+| --- | --- |
+| Saved point to friends | `/rpwaypoint share "Lantern Gate" "minecraft:overworld" Alex Sam` |
+| Saved point to nearby players | `/rpwaypoint nearby "Lantern Gate" "minecraft:overworld"` |
+| Specific coordinates to friends | `/rpwaypoint shareat "Portal" "minecraft:the_nether" 120 64 -30 Alex Sam` |
+| Specific coordinates to nearby players | `/rpwaypoint nearbyat "Bridge" "minecraft:overworld" 120 64 -30` |
+| Your current position | `/rpwaypoint nearby Lantern Gate` or `/rpwaypoint share Alex Lantern Gate` |
 
-## Roleplay waypoints
+[Watch in-game Tab completion](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/waypoint-completion.webp)
 
-Share a named meeting point or landmark. Recipients get the coordinates in chat. Xaero’s Minimap can import shares in the Overworld, Nether, and End. Custom dimensions receive coordinates only.
+Press **Tab** after the subcommand to find a waypoint. Press Space and Tab for the dimension, then repeat for each private recipient. Keep the quotes around the point and dimension. The two coordinate forms also accept a new name. Use `~ ~ ~` for your position.
 
-### Commands
+**Nearby** means other players within **5 blocks of you** in your dimension, even if the point is elsewhere. Operators can adjust the radius from 1 to 256 blocks and the three-second cooldown. Saved and explicit positions require **Allow sharing other coordinates**, enabled in new configs.
 
-#### `/rpwaypoint share`
-
-Syntax: `/rpwaypoint share <player | "player1 player2 ..."> <label...>`
-
-Example: `/rpwaypoint share "Alex Sam" Lantern Gate`
-
-Share your current location privately with **up to 16 online players**. Put multiple space-separated names in double quotes. The server checks that everyone named is online before sending and applies one cooldown to the whole share.
-
-#### `/rpwaypoint nearby`
-
-Syntax: `/rpwaypoint nearby <label...>`
-
-Example: `/rpwaypoint nearby Lantern Gate`
-
-Share your current location with **other players within 5 blocks** in the same dimension by default.
-
-#### `/rpwaypoint shareat` and `/rpwaypoint nearbyat`
-
-Syntax: `/rpwaypoint shareat <player | "player1 player2 ..."> <x> <y> <z> <label...>` or `/rpwaypoint nearbyat <x> <y> <z> <label...>`
-
-Example: `/rpwaypoint shareat "Alex Sam" 120 64 -30 Lantern Gate`
-
-**Allow sharing other coordinates** is enabled in new server configs. Existing configs keep their saved value. Coordinates default to the sender’s dimension. Nearby recipients are always selected around the sender.
-
-### Settings
-
-Operators can change the **1–256 block** nearby range, the cooldown (**three seconds** by default), or whether sharing is enabled under **U → Configure → Waypoint sharing**. Settings are stored in `config/roleplay_status/waypoints.json`.
-
-To specify a dimension, put `in <dimension>` before the coordinates. For example, `/rpwaypoint shareat Alex in minecraft:the_nether 120 64 -30 Lantern Gate`. Press Tab to complete a dimension or an online player. Inside a quoted group, type a space before the closing quote to complete another player.
-
-With Xaero’s Minimap installed, press **Tab** at the waypoint label to see saved waypoints for the current server.
-
-- In `share` and `nearby`, a saved suggestion uses the waypoint’s location. Type a plain label to share your current location.
-- In `shareat` and `nearbyat`, a suggestion fills in the name and keeps the coordinates you entered.
-- Use `/rpwaypoint saved Alex "Lantern Gate"` to share a saved waypoint by name.
-
-Sharing saved coordinates requires **Allow sharing other coordinates**.
+Everyone receives coordinates in chat. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. Existing player-first commands, quoted groups and `/rpwaypoint saved Alex "Lantern Gate"` still work.
 
 ## Configure
 
-Open **U → Configure** to access Fzzy Config. Server operators with permission level **2** can:
-
-- Rename the eight statuses.
-- Change colors with the color picker, presets, or hex entry.
-- Enable or disable dice rolling.
-- Set the sharing range from **1–256 blocks**.
-- Adjust the roll cooldown, which defaults to **one second**.
-
-Accepted in-game changes apply live. Existing saved colors are preserved when updating.
-
-| File | Settings |
-| --- | --- |
-| `config/roleplay_status/statuses.json` | Status labels and colors |
-| `config/roleplay_status/dice.json` | Server dice settings |
-| `config/roleplay_status/accessibility.json` | Personal display preferences |
-
-Stop the server before manually editing its JSON files, then restart to load your changes.
-
-## Install
-
-Use **Minecraft 1.21.1** and **Java 21**. Install the matching loader build and its dependencies on the server and every participating client.
-
-- **Fabric:** Fabric Loader 0.19.5+, Fabric API, Fabric Language Kotlin 1.13.7+kotlin.2.2.21+, and Fzzy Config 0.7.7+1.21.
-- **NeoForge:** NeoForge 21.1.266+, Kotlin for Forge 5.11.0+, and Fzzy Config 0.7.7+fix1+1.21+neoforge.
-
-Use matching client and server loaders. Cross-loader connections are not supported.
-
-When upgrading from the old addon, remove **Status**, **Andromeda Status**, and older **Roleplay Status** JARs. Keep your configuration files. Old Status player selections start fresh; standalone selections persist afterward.
+Open **U → Configure**. Operators with permission level 2 can edit statuses, AFK timing, sharing ranges and cooldowns. Personal display settings are available to everyone. See the [configuration guide](https://github.com/BareMinimumStudios/roleplay-status/blob/main/CONFIGURATION.md) for JSON files and migration.
 
 ## Credits and license
 
@@ -202,7 +139,7 @@ Code and artwork use the [Bare Minimum License v1.1](https://github.com/BareMini
 
 ## Sponsor
 
-<p align="center" style="text-align: center;">
+<p align="center">
 <a href="https://bisecthosting.com/bareminimum"><img src="https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png" alt="Sponsor Banner" width="750"></a>
 </p>
 

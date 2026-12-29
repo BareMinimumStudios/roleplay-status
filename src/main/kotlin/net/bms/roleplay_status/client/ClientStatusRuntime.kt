@@ -16,6 +16,7 @@ import org.lwjgl.glfw.GLFW
 
 object ClientStatusRuntime {
     @JvmField val KEY = KeyMapping("key.roleplay_status.open", GLFW.GLFW_KEY_U, "key.categories.roleplay_status")
+    @JvmField val WAYPOINT_KEY = KeyMapping("key.roleplay_status.waypoints", GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.roleplay_status")
     private lateinit var accessibility: AccessibilityConfig
     fun dicePanelX(): Int = accessibility.dicePanelX.get()
     fun dicePanelY(): Int = accessibility.dicePanelY.get()
@@ -26,6 +27,8 @@ object ClientStatusRuntime {
         accessibility.dicePanelScale.validateAndSet(scale.coerceIn(50,150))
         accessibility.save()
     }
+    fun diceSeconds() = accessibility.diceSeconds.get()
+    fun reducedMotion() = accessibility.reducedMotion.get()
     fun diceAnimations(): Boolean = ::accessibility.isInitialized && accessibility.diceAnimations.get()
     fun colorblindMode(): Boolean = accessibility.colorblindMode.get()
     fun showStatusLabels(): Boolean = accessibility.showStatusLabels.get()
@@ -51,12 +54,13 @@ object ClientStatusRuntime {
         applyDefinitions(RoleplayStatus.CONFIG.definitions())
     }
     fun applyDefinitions(incoming: List<StatusCatalog.Definition>) {
-        definitions = StatusCatalog.defaults().map { fallback -> incoming.firstOrNull { it.id == fallback.id } ?: fallback }
+        definitions = StatusCatalog.defaults().map { fallback -> incoming.firstOrNull { it.id == fallback.id } ?: fallback } +
+            incoming.filter { it.id in StatusCatalog.customIds }
     }
     fun definitions(): List<StatusCatalog.Definition> = definitions.toList()
     fun self(): PlayerStatus = Minecraft.getInstance().player?.let { players.find(it.uuid, it.gameProfile.name) } ?: PlayerStatus()
-    fun request(status: String, noSleep: Boolean) {
-        if (ready && PlayerStatus.validated(status, noSleep) != null) sendChange(StatusPayloads.Change(status, noSleep))
+    fun request(status: String, noSleep: Boolean, minutes: Int = -1) {
+        if (ready && PlayerStatus.validated(status, noSleep) != null) sendChange(StatusPayloads.Change(status, noSleep, minutes))
     }
     fun acceptReady(payload: StatusPayloads.Ready) {
         players.clear()
@@ -92,6 +96,9 @@ object ClientStatusRuntime {
                 RoleplayStatus.LOGGER.warn("Roleplay Status has not received a server handshake after 5 seconds; indicators await server synchronization")
             }
         }
+        while (WAYPOINT_KEY.consumeClick()) {
+            if (ready && client.player != null && client.screen == null) client.setScreen(ActivityScreen(null, true))
+        }
         while (KEY.consumeClick()) {
             if (client.player != null && client.screen == null) client.setScreen(RoleplayStatusScreen())
         }
@@ -102,6 +109,10 @@ object ClientStatusRuntime {
         val definition = definitions.firstOrNull { it.id == state.status } ?: return original
         return TabIndicator.decorate(original, definition.label, definition.rgb,
             state.status == StatusCatalog.RECORDING || state.status == StatusCatalog.STREAMING,
-            if (colorblindMode()) IndicatorShapes.forStatus(state.status, true) else -1, showStatusLabels())
+            when {
+                colorblindMode() -> IndicatorShapes.forStatus(state.status, true)
+                accessibility.outlined.get() && state.status !in listOf(StatusCatalog.RECORDING, StatusCatalog.STREAMING) -> IndicatorShapes.OUTLINE
+                else -> -1
+            }, showStatusLabels(), accessibility.badgeSize.get())
     }
 }

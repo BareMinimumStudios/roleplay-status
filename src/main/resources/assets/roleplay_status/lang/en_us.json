@@ -16,6 +16,7 @@
   "roleplay_status": "Roleplay Status",
   "roleplay_status.statuses": "Roleplay Status",
   "roleplay_status.statuses.desc": "Server-owned status labels and colors. Accepted changes apply live.",
+  "key.roleplay_status.waypoints": "Share saved waypoints",
   "key.roleplay_status.open": "Open Roleplay Status",
   "key.categories.roleplay_status": "Roleplay Status",
   "gui.roleplay_status.unavailable": "This server has not enabled Roleplay Status",

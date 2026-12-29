@@ -4,6 +4,26 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 
 ## [Unreleased]
 
+## [2.0.7+1.21.1] - 2026-12-10
+
+### Added
+
+- Share a waypoint by name and dimension with nearby players or a private group using the existing /rpwaypoint commands. Search saved Xaero points with Right Alt and select recipients by clicking their names.
+- Add four optional server status slots, timed selections, automatic AFK, adjustable badge sizes and outlined indicators.
+- Roll with advantage or disadvantage, search the last 30 received rolls, and configure motion and display time.
+
+### Changed
+
+- Update both client and server together for status protocol 4.
+- Refresh the status icon, banner and shared storefront page.
+- Build with Kotlin 2.5.0, NeoForge 21.1.269, ModDevGradle 2.0.152 and Mixin MCP 1.7.1. Update Fabric Language Kotlin to 1.14.4+kotlin.2.5.0 or Kotlin for Forge to 5.14.0 on both client and server.
+- Reuse the immutable status catalog and index duplicate waypoint names during Tab completion.
+
+### Fixed
+
+- Count unique recipients consistently when suggesting names in a group.
+- Reject invisible supplementary formatting characters in waypoint names while preserving ordinary emoji.
+
 ## [2.0.6+1.21.1] - 2026-12-10
 
 ### Added
@@ -141,6 +161,7 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 - Sanitize display labels, avoid unnecessary texture rebuilds, and update an open screen when configuration or player state changes.
 
 [Unreleased]: https://github.com/BareMinimumStudios/roleplay-status/commits/main/
+[2.0.7+1.21.1]: #2071211---2026-12-10
 [2.0.6+1.21.1]: #2061211---2026-12-10
 [2.0.5+1.21.1]: #2051211---2026-12-05
 [2.0.4+1.21.1]: https://github.com/BareMinimumStudios/roleplay-status/blob/main/CHANGELOG.md#2041211---2026-11-27
