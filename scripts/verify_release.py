@@ -7,13 +7,22 @@ from pathlib import Path
 from zipfile import ZipFile
 
 # Check local assets behind both the README and the public storefront URLs.
-raw = "https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/"
-for page in ("README.md", "MODPAGE.md"):
-    for src in re.findall(r'<img [^>]*src="([^"]+)"', Path(page).read_text(encoding="utf-8")):
-        path = src.removeprefix(raw).split("?")[0]
-        if path.startswith("https://"):
+raw = "https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/"
+storefront = Path("docs/MOD_PAGE.md")
+for page in (Path("README.md"), storefront):
+    text = page.read_text(encoding="utf-8")
+    sources = re.findall(r'<img [^>]*src="([^"]+)"', text)
+    sources.extend(re.findall(r'\]\(([^)]+\.webp)\)', text))
+    for src in sources:
+        if src.startswith(raw):
+            ref, path = src.removeprefix(raw).split("/", 1)
+            assert re.fullmatch(r"[0-9a-f]{40}|main", ref), f"Invalid image revision: {src}"
+        elif src.startswith("https://"):
+            assert not src.endswith(".webp"), f"Unexpected WebP host: {src}"
             continue
-        assert page != "MODPAGE.md" or src.startswith(raw), f"Relative storefront image: {src}"
+        else:
+            assert page != storefront, f"Relative storefront image: {src}"
+            path = page.parent / src
         data = Path(path).read_bytes()
         assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", f"Invalid WebP in {page}: {src}"
 

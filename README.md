@@ -22,7 +22,7 @@ Press **U** and choose **Open to RP**. Other players can spot your gold badge in
 
 **Update the client and server together.** Roleplay Status is standalone. Install it on the server and each client. You can use all three features without Xaero’s Minimap. Adding Xaero lets you pick saved waypoints and import shared locations.
 
-[Shared Modrinth and CurseForge page](MODPAGE.md) · [Configuration](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
+[Shared Modrinth and CurseForge page](docs/MOD_PAGE.md) · [Configuration](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
 
 ## Choose your status
 
@@ -160,7 +160,7 @@ Build one loader with `gradlew.bat :fabric:build` or `gradlew.bat :neoforge:buil
 
 Installable JARs are written to `fabric/build/libs` and `neoforge/build/libs`. Sources JARs are for development. The Gradle build uses Kotlin DSL. Shared Kotlin lives in `src/main/kotlin`, and each loader module contains its own integration. The Java mixins handle Tab indicators, join reminder spacing, and sleep counting. Fabric uses Loom 1.17.21, NeoForge uses ModDevGradle 2.0.152, and Mixin MCP 1.7.1 remains enabled in the Fabric module.
 
-[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md). Storefront copy is available in [MODPAGE.md](MODPAGE.md).
+[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md). Storefront copy is available in [MOD_PAGE.md](docs/MOD_PAGE.md).
 
 ## Credits and license
 

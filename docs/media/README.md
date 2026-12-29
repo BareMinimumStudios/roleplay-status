@@ -8,8 +8,7 @@ The 2.0.7 captures come from Minecraft 1.21.1 on a local Fabric server with Xaer
 - `waypoint-picker.webp` cycles through three actual screenshots of waypoint and recipient selection. `waypoint-private.webp` is the final still.
 - `dice-shapes.webp` is an older renderer reference, excluded from the public pages.
 
-[MODPAGE.md](../../MODPAGE.md) is the copy-ready description for both storefronts. Its image URLs use the public
-`main` branch; commit and push these assets before pasting the description into Modrinth.
+[MOD_PAGE.md](../MOD_PAGE.md) is the copy-ready description for both storefronts. Its images point to the Git commit that contains the published artwork. When replacing images, push the assets first, then update the commit in the raw image URLs and paste the page into both storefronts.
 Publishing a new mod version does not update the project description automatically.
 
 User-provided actual Minecraft screenshots, preserved unchanged:
