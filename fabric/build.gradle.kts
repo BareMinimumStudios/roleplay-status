@@ -15,5 +15,5 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:$loader_version")
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabric_api_version")
     modImplementation("net.fabricmc:fabric-language-kotlin:$fabric_kotlin_version")
-    modImplementation("me.fzzyhmstrs:fzzy_config:$fzzy_config_version")
+    modImplementation("maven.modrinth:fzzy-config:$fzzy_config_version")
 }

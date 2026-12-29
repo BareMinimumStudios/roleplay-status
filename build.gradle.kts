@@ -18,8 +18,9 @@ subprojects {
 
     repositories {
         mavenCentral()
-        maven("https://api.modrinth.com/maven")
-        maven("https://maven.fzzyhmstrs.me/")
+        maven("https://api.modrinth.com/maven") {
+            content { includeGroup("maven.modrinth") }
+        }
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases")
         maven("https://thedarkcolour.github.io/KotlinForForge/")
