@@ -2,6 +2,7 @@ package net.bms.roleplay_status.client
 
 import net.bms.roleplay_status.mixin.ChatComponentAccessor
 import net.bms.roleplay_status.RoleplayStatus
+import net.bms.roleplay_status.identity.NameFormat
 import net.bms.roleplay_status.StatusCatalog
 import net.bms.roleplay_status.config.RoleplayStatusConfig
 import net.bms.roleplay_status.config.AccessibilityConfig
@@ -18,6 +19,9 @@ object ClientStatusRuntime {
     @JvmField val KEY = KeyMapping("key.roleplay_status.open", GLFW.GLFW_KEY_U, "key.categories.roleplay_status")
     @JvmField val WAYPOINT_KEY = KeyMapping("key.roleplay_status.waypoints", GLFW.GLFW_KEY_RIGHT_ALT, "key.categories.roleplay_status")
     private lateinit var accessibility: AccessibilityConfig
+    fun wheelRadius() = accessibility.wheelScale.get().radius
+    fun clickWheel() = accessibility.clickWheel.get()
+    fun chatIndicator() = accessibility.chatIndicator.get()
     fun dicePanelX(): Int = accessibility.dicePanelX.get()
     fun dicePanelY(): Int = accessibility.dicePanelY.get()
     fun dicePanelScale(): Int = accessibility.dicePanelScale.get()
@@ -27,6 +31,7 @@ object ClientStatusRuntime {
         accessibility.dicePanelScale.validateAndSet(scale.coerceIn(50,150))
         accessibility.save()
     }
+    fun diceFinish() = accessibility.diceFinish.get()
     fun diceSeconds() = accessibility.diceSeconds.get()
     fun reducedMotion() = accessibility.reducedMotion.get()
     fun diceAnimations(): Boolean = ::accessibility.isInitialized && accessibility.diceAnimations.get()
@@ -65,14 +70,16 @@ object ClientStatusRuntime {
     fun acceptReady(payload: StatusPayloads.Ready) {
         players.clear()
         ready = payload.protocol == StatusPayloads.PROTOCOL
-        RoleplayStatus.LOGGER.info("Roleplay Status handshake acknowledged: protocol {}, ready={}", payload.protocol, ready)
+        RoleplayStatus.LOGGER.info("Roleplay Status & Essentials handshake acknowledged: protocol {}, ready={}", payload.protocol, ready)
     }
     fun acceptSync(payload: StatusPayloads.Sync) {
         if (!ready) return
-        if (payload.removed) players.remove(payload.player)
+        if (payload.removed) { players.remove(payload.player); NameEditor.names.remove(payload.player) }
         else players.set(payload.player, payload.profileName, PlayerStatus(StatusCatalog.sanitize(payload.status), payload.noSleep))
     }
     fun reset() {
+        NameEditor.names.clear()
+        ChatWheel.reset()
         DiceOverlay.clear()
         ready = false
         helloTicks = 0
@@ -93,9 +100,10 @@ object ClientStatusRuntime {
             if (!ready && helloTicks++ % 20 == 0) sendHello()
             if (!ready && helloTicks >= 100 && !missingServerLogged) {
                 missingServerLogged = true
-                RoleplayStatus.LOGGER.warn("Roleplay Status has not received a server handshake after 5 seconds; indicators await server synchronization")
+                RoleplayStatus.LOGGER.warn("Roleplay Status & Essentials has not received a server handshake after 5 seconds; indicators await server synchronization")
             }
         }
+        ChatWheel.tick(client)
         while (WAYPOINT_KEY.consumeClick()) {
             if (ready && client.player != null && client.screen == null) client.setScreen(ActivityScreen(null, true))
         }
@@ -107,7 +115,8 @@ object ClientStatusRuntime {
         if (!ready) return original
         val state = players.stateFor(info.profile.id, info.profile.name)
         val definition = definitions.firstOrNull { it.id == state.status } ?: return original
-        return TabIndicator.decorate(original, definition.label, definition.rgb,
+        val named = NameEditor.names[info.profile.id]?.let { if (RoleplayStatus.CHAT.characters.introductions.get() || RoleplayStatus.CHAT.characters.anonymous.get()) it else NameFormat.replace(original, info.profile.name, it) } ?: original
+        return TabIndicator.decorate(named, definition.label, definition.rgb,
             state.status == StatusCatalog.RECORDING || state.status == StatusCatalog.STREAMING,
             when {
                 colorblindMode() -> IndicatorShapes.forStatus(state.status, true)

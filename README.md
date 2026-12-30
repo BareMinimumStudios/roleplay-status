@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/branding/roleplay-status-banner.webp" alt="Roleplay Status" width="1080">
+<img src="docs/branding/roleplay-status-banner.webp" alt="Roleplay Status &amp; Essentials" width="1080">
 </p>
 
 <p align="center">
@@ -10,19 +10,77 @@
 <a href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
 </p>
 
-<p align="center">
-<a href="https://github.com/BareMinimumStudios/roleplay-status/issues"><img src="https://img.shields.io/github/issues/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Report an issue" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Forks" height="28"></a>
-<a href="https://github.com/BareMinimumStudios/roleplay-status/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/roleplay-status?style=for-the-badge&amp;labelColor=000000&amp;color=FFFFFF" alt="Stars" height="28"></a>
-</p>
-
 <p align="center"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client &amp; Server</strong></p>
 
-Press **U** and choose **Open to RP**. Other players can spot your gold badge in **Tab**. Send a friend a meeting point with `/rpwaypoint share Alex Lantern Gate`, then roll `/roll d20 Perception` when you get there.
+**Roleplay Status & Essentials** brings character names, status badges, proximity chat, dice rolls and waypoint sharing to Minecraft.
 
-**Update the client and server together.** Roleplay Status is standalone. Install it on the server and each client. You can use all three features without Xaero’s Minimap. Adding Xaero lets you pick saved waypoints and import shared locations.
+**Quick keys** · **U** opens your status menu · **Y** selects text range · **Right Alt** opens waypoints · **Tab** shows badges
+
+## Meet me at Lantern Gate
+
+You’re playing Vaelith. Alex is four blocks away and Sam is twenty blocks down the road. Here’s how you could play out a scene with the default settings.
+
+> **You** · Press **U**, choose **Open to RP**, then switch to `/rpchat whisper`.<br>
+> **[5m] Vaelith** · “Alex, did you hear that behind the gate?”<br>
+> **[15m] Alex** · “I’ll check the lock. Send Sam our position.”<br>
+> **You** · Type `/rpwaypoint share Sam Lantern Gate`.<br>
+> **Sam sees** · [Private waypoint] Vaelith shared Lantern Gate at 120, 64, -30 (minecraft:overworld).<br>
+> **You** · Type `/roll 1d20+3 Perception`. A roll of 14 gives you **17**.<br>
+> **Sam** · Switches to `/rpchat shout` and types “Wait for me!”
+
+Sam missed the whisper but saw the roll. **Chat, rolls and waypoint sharing have separate ranges.** The example uses sample coordinates and dialogue. For a private text reply, use Minecraft’s `/msg Alex I found the key`. Whisper is audible to everyone in range, and staff can monitor it.
+
+**Update the client and server together.** The mod is standalone. If you already play with Roleplay Status 2.x, keep your world and `config/roleplay_status/` folder. Install it on the server and each client. You can use the core features without Xaero’s Minimap. Adding Xaero lets you pick saved waypoints and import shared locations.
 
 [Shared Modrinth and CurseForge page](docs/MOD_PAGE.md) · [Configuration](CONFIGURATION.md) · [Changelog](CHANGELOG.md)
+
+## Character names
+
+Press **U → Character** or type `/rp` or `/rpname`. Enter a name and optional titles in one editor. For **Captain Vaelith of Dawn**, use **Captain** as the prefix and **of Dawn** as the suffix. You can change either title later without changing the name used for lookups.
+
+Enter two to eight comma-separated hex colors such as `#DC143C, #FFB84E, #C5AAFF` to preview a gradient. Apply it to the name or paste preformatted text using `&#RRGGBB` codes from a generator such as [Birdflop](https://birdflop.com/resources/rgb/). Use `/rp reset` to clear the name and titles.
+
+On servers with introductions enabled, stand within five blocks and use `/rp introduce Alex` to reveal your character to Alex. The other player can introduce themselves separately. In anonymous mode, introductions are disabled and other players see a stranger ID. These are roleplay display options. Account names, skins and signed message identities may still be visible to clients and other mods.
+
+Names can have 1–32 visible characters and up to 1,024 characters including formatting in the editor. The server saves your name and six-character ID per world. Remnant is bundled for offline lookups.
+
+### Change your character from chat
+
+Both `/rp` and `/rpname` open the same editor and accept the same subcommands. Use a player’s Minecraft account name for introductions and private waypoint recipients.
+
+| What you type | What changes |
+| --- | --- |
+| `/rp set Vaelith` | Set your name and keep your existing titles. |
+| `/rp prefix Captain` | Add a title before your name, if allowed. |
+| `/rp suffix of Dawn` | Add a title after your name, if allowed. |
+| `/rp prefix -` or `/rp suffix -` | Remove just that title. |
+| `/rp set &#DC143CVae&#FFB84Elith` | Color the first half crimson and the second half gold. |
+| `/rp introduce Alex` | Let Alex see your identity when introductions are enabled. |
+| `/rp reset` | Clear your character name and both titles. |
+
+For a smooth gradient, enter **Vaelith** in the editor, enter the color stops, click **Apply**, check the preview, then **Save**. You can also paste `<#DC143C>Vaelith`, `&x&D&C&1&4&3&CVaelith` or legacy colors such as `&6Vaelith&r`. Use the editor for long gradients. Color codes don't make two identical names distinct.
+
+## Proximity text chat
+
+Hold **Y**, point at a channel and release. Tap **Y** to cycle, use **Esc** to cancel, or type `/rpchat` to click a choice. Your selection changes how far **your** messages travel. You can still hear anyone whose range reaches you.
+
+| Channel | Reach | Command |
+| --- | --- | --- |
+| Whisper | 5m | `/rpchat whisper` |
+| Speak (default) | 15m | `/rpchat speak` |
+| Project | 25m | `/rpchat project` |
+| Shout | 30m | `/rpchat shout` |
+| Global | All dimensions | `/rpchat global` |
+
+Look for **[15m]** beside a local message or **[G]** for Global. The channel beside your input shows where your next message will go. Choose a small, medium or large wheel in Accessibility.
+
+One meter is one block. Local chat and `/me` stay in your dimension. **Operators receive all ranges across dimensions by default.** Private messages and voice chat keep their own rules. Server admins can change the ranges in Fzzy Config.
+
+Try `/rpchat range 15` or press **Tab** after `/rpchat range` and a space to see the server’s configured distances. You can only select a configured range. Your channel is remembered per world by default.
+
+- **Act in character.** Type `/me holds a lantern against the gate`. By default your action reaches the same audience as your chat.
+- **Address the whole server.** Switch to `/rpchat global` before sending your message. Return to `/rpchat speak` afterward.
+- **Prefer clicking?** Under **U → Configure → Accessibility**, enable **Click to select a chat channel**. You can also toggle **Chat range while typing**.
 
 ## Choose your status
 
@@ -36,24 +94,26 @@ Operators can enable **four custom slots** and choose a name and color for each.
 
 Under **Configure → Accessibility**, choose small, standard or large Tab badges and optional outlines. [Colorblind mode](docs/media/colorblind-menu.webp) takes priority and assigns a distinct shape to each slot.
 
-Press **U** (rebindable under Roleplay Status) to choose a status, toggle **No Sleep**, or open **Configure**. A status indicator appears beside each participating player's name in the Tab player list. The screen marks your current choice and shows full labels in tooltips.
+Press **U** (rebindable under Roleplay Status & Essentials) to choose a status, toggle **No Sleep**, or open **Configure**. A status indicator appears beside each participating player's name in the Tab player list. The screen marks your current choice and shows full labels in tooltips.
 
-| Choice | Default color |
-| --- | --- |
-| In Character | Green |
-| Out of Character | Red |
-| Open to RP | Gold |
-| Busy / AFK | Gray |
-| Event | Purple |
-| New | Cyan |
-| Recording | Orange half-square |
-| Streaming | Blue half-square |
+| Status | Default badge | Colorblind shape |
+| --- | --- | --- |
+| In Character | Green | Solid square |
+| Out of Character | Red | Square outline |
+| Open to RP | Gold | Plus |
+| Busy / AFK | Gray | Dash |
+| Event | Purple | Diamond |
+| New | Cyan | Triangle |
+| Recording | Orange half-square | Right half |
+| Streaming | Blue half-square | Left half |
 
 No Sleep excludes you from the players required to skip night, respecting Minecraft's sleeping percentage rule. Status and No Sleep are server-owned, saved per world, and synchronized to participating clients. Client requests cannot edit another player's status.
 
 ## Nearby dice rolls
 
-Use `/roll adv+3 Perception` to keep the higher of two d20s and add three, or `/roll dis Stealth` to keep the lower one. **U → Roll history** searches the latest 30 rolls you received this session. Disconnecting clears the list.
+Alex needs to beat a difficulty of 12. Type `/roll 2d6+2 Pick the lock`. If the dice land on 4 and 6, the total is **12**. The reason appears alongside the result. A negative modifier works too, as in `/roll d20-2 Climb in armor`.
+
+Use `/roll adv+3 Perception` to keep the higher of two d20s and add three, or `/roll dis Stealth` to keep the lower one. **U → Roll history** (**Rolls** on narrow screens) searches the latest 30 rolls you received this session. Disconnecting clears the list.
 
 **Reduced motion** shows the result without spinning. Set the display time to 2–10 seconds under **Configure → Accessibility**. Turning the panel off leaves chat and history available.
 
@@ -67,6 +127,8 @@ Operators can change the range (1–256 blocks), enable/disable rolling, and adj
 one-second cooldown through **Configure → Dice rolls** in Fzzy Config.
 Settings are saved in `config/roleplay_status/dice.json`.
 
+Choose **Configure → Accessibility → Dice color** to customize the pixel-art dice. **Classic** gives each die type its own color, or you can pick one finish for the whole set.
+
 **Configure → Accessibility → Dice animations** controls the optional local HUD animation.
 It is enabled by default and can be disabled without hiding chat results. Dice use
 their corresponding polyhedral shapes; d2 is a coin, and d100 uses two percentile d10s
@@ -75,14 +137,14 @@ individual result and the modifier. For multiple d100s it cycles through percent
 Animations do not affect outcomes.
 
 <p align="center">
-<img src="docs/media/dice-animation.webp" alt="TrailScout rolling with advantage on the Fabric test server" width="960">
+<img src="docs/media/dice-animation.webp" alt="A ruby d20 rolling for Perception in Minecraft on Fabric" width="960">
 </p>
 
 [View the in-game roll history](docs/media/roll-history.webp)
 
 ## Move and resize the dice panel
 
-Open **U → Position dice** to drag a live preview away from your minimap or other HUD elements.
+Open **U → Dice HUD** to drag a live preview away from your minimap or other HUD elements.
 Use the **Dice size** slider (50–150%), then choose **Save**. **Cancel** or Escape discards edits;
 **Reset** previews the top-left position at 100% size until saved.
 
@@ -93,8 +155,6 @@ fits within your screen. This does not change chat results or anyone else's HUD.
 ## Colorblind mode
 
 Toggle **Colorblind mode** on the U screen or open **Configure → Accessibility**. This client-only setting uses up to twelve distinct shapes. **Show status labels** is a separate option in **Configure → Accessibility**, off by default. Enable it to add a gray status suffix beside names in Tab, with or without colorblind mode. It is available to every player, applies immediately, and saves locally in `config/roleplay_status/accessibility.json`. Server colors and other players' settings are unchanged.
-
-Shapes: In Character = solid square; Out of Character = outline square; Open to RP = plus; Busy / AFK = dash; Event = diamond; New = triangle; Recording = right half; Streaming = left half.
 
 ## Share a meeting point
 
@@ -114,13 +174,27 @@ Press **Right Alt** or open **U → Waypoints**. Search your saved Xaero points 
 | Specific coordinates to nearby players | `/rpwaypoint nearbyat "Bridge" "minecraft:overworld" 120 64 -30` |
 | Your current position | `/rpwaypoint nearby Lantern Gate` or `/rpwaypoint share Alex Lantern Gate` |
 
+### Share without a saved waypoint
+
+| What you type | Who receives it |
+| --- | --- |
+| `/rpwaypoint share "Alex Sam" Camp` | Alex and Sam get your current position. Quote the group when names come first. |
+| `/rpwaypoint shareat Alex 120 64 -30 Camp` | Alex gets a point in your current dimension. |
+| `/rpwaypoint shareat Alex in minecraft:the_nether 12 65 -8 Exit` | Alex gets a Nether point even if you’re in the Overworld. |
+| `/rpwaypoint nearbyat ~ ~ ~5 Lookout` | Nearby players get a point five blocks along positive Z from you. |
+| `/rpwaypoint nearbyat in minecraft:overworld 120 64 -30 Camp` | Nearby players get an Overworld point. |
+
+Use online account names. Keep the point name to 1–48 characters without colons or formatting codes. If the server restricts sharing to your current position, use `/rpwaypoint nearby Camp` or `/rpwaypoint share Alex Camp`.
+
+### Tab completion
+
 [Watch in-game Tab completion](docs/media/waypoint-completion.webp)
 
 Press **Tab** after the subcommand to find a waypoint. Press Space and Tab for the dimension, then repeat for each private recipient. Keep the quotes around the point and dimension. The two coordinate forms also accept a new name. Use `~ ~ ~` for your position.
 
 **Nearby** means other players within **5 blocks of you** in your dimension, even if the point is elsewhere. Operators can adjust the radius from 1 to 256 blocks and the three-second cooldown. Saved and explicit positions require **Allow sharing other coordinates**, enabled in new configs.
 
-Everyone receives coordinates in chat. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. Existing player-first commands, quoted groups and `/rpwaypoint saved Alex "Lantern Gate"` still work.
+Only the recipients get the coordinates and dimension in chat. You get a delivery count. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. Existing player-first commands, quoted groups and `/rpwaypoint saved Alex "Lantern Gate"` still work.
 
 ## Install
 
@@ -132,7 +206,7 @@ Use **Minecraft 1.21.1** and **Java 21**. Install the matching loader build and 
 | Fabric API 0.116.17+1.21.1 | — |
 | Fabric Language Kotlin 1.14.4+kotlin.2.5.0 or newer | Kotlin for Forge 5.14.0 or newer |
 | Fzzy Config 0.7.7+1.21 | Fzzy Config 0.7.7+fix1+1.21+neoforge |
-| `roleplay-status-fabric-2.0.7+1.21.1.jar` | `roleplay-status-neoforge-2.0.7+1.21.1.jar` |
+| `roleplay-status-fabric-2.1.0+1.21.1.jar` | `roleplay-status-neoforge-2.1.0+1.21.1.jar` |
 
 **Remove Status, older Roleplay Status, and Andromeda Status JARs before upgrading.** Version 2 replaces the addon with its own implementation. Keep `config/roleplay_status/statuses.json`; existing labels and colors retain their format. Legacy Andromeda labels and colors are imported when no new config exists, leaving the original file intact.
 
@@ -145,6 +219,21 @@ Fabric and NeoForge are separate builds. Cross-loader client/server connections 
 Open **U → Configure**. Each of the eight statuses has a label and an opaque RGB color picker, presets, and hex entry. Editing the server configuration requires operator permission level **2**. Accepted in-game edits apply live through Fzzy Config.
 
 Server settings are saved in `config/roleplay_status/statuses.json`, `config/roleplay_status/waypoints.json` and `config/roleplay_status/dice.json`. Personal settings are saved in `config/roleplay_status/accessibility.json`. Stop the server before editing server JSON manually, then restart to load it. See [CONFIGURATION.md](CONFIGURATION.md).
+
+### For server operators
+
+| What you type | What you see |
+| --- | --- |
+| `/rpchat monitor` | Toggle out-of-range chat monitoring for this session, if permitted. Run it again to resume. |
+| `/rp whois Vaelith` | Look up the account, ID and current identity. |
+| `/rp history Alex` | Review up to 20 recent identity changes. |
+| `/remnant get name Alex roleplay_status:identity` | Inspect the bundled Remnant snapshot after Alex logs out. |
+
+**Identity lookups** require permission level 2. Use an account, a character name or an ID such as `#FDD9FB` with `whois` and `history`. The ID stays with the player if they rename their character. The world save is authoritative.
+
+**U → Configure → Proximity chat** lets you rename channels, change their colors and ranges, show distances, names or icons, or hide the tags. You can also control Global, `/me` routing, staff access and cross-dimension monitoring. Under **Character names**, choose whether to allow titles, require introductions, mask identities or audit editor saves with Guardian.
+
+**Before enabling a Discord relay**, test with a player outside your range. A bridge or logging mod may read messages before Minecraft filters recipients. Local chat is not a private channel.
 
 ## Build and publish
 
@@ -164,6 +253,6 @@ Installable JARs are written to `fabric/build/libs` and `neoforge/build/libs`. S
 
 ## Credits and license
 
-Roleplay Status originally began as an addon for Status by Max Henkel. Version 2 provides its own implementation and contains no Status code, assets, packets, or runtime dependency. Fzzy Config supplies the configuration editor and synchronization.
+Roleplay Status & Essentials originally began as an addon for Status by Max Henkel. Version 2 provides its own implementation and contains no Status code, assets, packets, or runtime dependency. Fzzy Config supplies the configuration editor and synchronization.
 
 Code and artwork use the [Bare Minimum License v1.1](LICENSE). Dependencies retain their own licenses; see [NOTICE.md](NOTICE.md).

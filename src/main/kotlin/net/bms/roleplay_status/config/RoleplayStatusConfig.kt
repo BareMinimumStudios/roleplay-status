@@ -21,7 +21,7 @@ import java.nio.file.Files
 
 @RootConfig
 @Version(version = 1)
-@Translatable.Name("Roleplay Status")
+@Translatable.Name("Roleplay Status & Essentials")
 @Translatable.Desc("Server-owned status labels and colors. Operators with permission level 2 can edit these settings. Accepted changes apply live.")
 class RoleplayStatusConfig : Config(ResourceLocation.fromNamespaceAndPath(RoleplayStatus.MOD_ID, "statuses")) {
     @Translatable.Name("In Character")
@@ -101,7 +101,7 @@ class RoleplayStatusConfig : Config(ResourceLocation.fromNamespaceAndPath(Rolepl
                         }
                         config.entries().forEach { (id, entry) -> entry.copyFrom(legacy, id) }
                     }
-                    RoleplayStatus.LOGGER.info("Migrated Roleplay Status configuration from {} (original preserved)", old)
+                    RoleplayStatus.LOGGER.info("Migrated Roleplay Status & Essentials configuration from {} (original preserved)", old)
                 } catch (e: Exception) {
                     RoleplayStatus.LOGGER.error("Could not migrate {}; original preserved", old, e)
                 }

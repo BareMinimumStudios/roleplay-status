@@ -1,5 +1,6 @@
 package net.bms.roleplay_status.waypoint
 
+import net.bms.roleplay_status.identity.Identities
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
@@ -52,7 +53,7 @@ object WaypointCommands {
                 Commands.argument("waypoint", StringArgumentType.string())
                     .suggests { _, builder -> builder.buildFuture() }
                     .executes {
-                        it.source.sendFailure(Component.literal("Saved waypoints require Roleplay Status and Xaero’s Minimap on your client."))
+                        it.source.sendFailure(Component.literal("Saved waypoints require Roleplay Status & Essentials and Xaero’s Minimap on your client."))
                         0
                     }
             )
@@ -155,13 +156,13 @@ object WaypointCommands {
             explicitDimension -> DimensionArgument.getDimension(context, "dimension").dimension().location()
             else -> level.dimension().location()
         }
-        val message = Component.literal(if (privateShare) "[Private waypoint] " else "[Nearby waypoint] ")
-            .withStyle(ChatFormatting.AQUA)
-            .append(sender.name.copy().withStyle(ChatFormatting.WHITE))
-            .append(Component.literal(" shared $label at ${position.x}, ${position.y}, ${position.z} ($dimension)."))
         val import = WaypointShare.importText(label, position, dimension)?.let(Component::literal)
         lastShare[sender.uuid] = now
         recipients.forEach {
+            val message = Component.literal(if (privateShare) "[Private waypoint] " else "[Nearby waypoint] ")
+                .withStyle(ChatFormatting.AQUA)
+                .append(Identities.forViewer(sender, it).copy().withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(" shared $label at ${position.x}, ${position.y}, ${position.z} ($dimension)."))
             it.sendSystemMessage(message)
             if (import != null) it.sendSystemMessage(import)
         }

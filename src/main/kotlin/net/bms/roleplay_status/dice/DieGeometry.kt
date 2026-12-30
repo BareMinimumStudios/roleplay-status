@@ -56,23 +56,49 @@ object DieGeometry {
             else -> error("Unsupported die: $sides")
         }
     }
-    data class Face(val points: List<Pair<Double,Double>>, val shade: Double, val depth: Double)
+    data class Face(val points: List<Pair<Double, Double>>, val shade: Double, val depth: Double,
+                    val index: Int, val facing: Double)
+
+    /** Align face zero with the result, then tilt the solid so its thickness stays visible. */
     @JvmStatic fun project(sides: Int, spin: Double): List<Face> {
-        val original = mesh(sides)
-        val mesh = if(sides==2) original.copy(faces=original.faces.sortedByDescending { it.size }) else original
-        val first = mesh.faces.first().map { mesh.vertices[it] }.reduce(V::plus).unit()
-        val u = (mesh.vertices[mesh.faces.first()[0]]-first*first.dot(mesh.vertices[mesh.faces.first()[0]])).unit()
-        val w = first.cross(u)
-        val ax = spin*.83; val ay=spin
-        val rotated = mesh.vertices.map { v ->
-            val aligned = V(v.dot(u),v.dot(w),v.dot(first))
-            val x = aligned.x*cos(ay)+aligned.z*sin(ay); val z= -aligned.x*sin(ay)+aligned.z*cos(ay)
-            V(x, aligned.y*cos(ax)-z*sin(ax), aligned.y*sin(ax)+z*cos(ax))
+        val mesh = mesh(sides)
+        val faces = if (sides == 2) mesh.faces.sortedByDescending { it.size } else mesh.faces
+        val front = faces.first().map { mesh.vertices[it] }
+        val normal = (front[1]-front[0]).cross(front[2]-front[0]).unit()
+        val apex = if (sides == 10) front.maxBy { it.dot(it) } else front.first()
+        val up = (apex - normal * normal.dot(apex)).unit()
+        val right = up.cross(normal)
+        val twist = spin * 0.37 + when (sides) {
+            6 -> PI/4
+            20 -> PI
+            else -> 0.0
         }
-        return mesh.faces.mapNotNull { ids ->
-            val points=ids.map { rotated[it] }
-            val n=(points[1]-points[0]).cross(points[2]-points[0]).unit()
-            if(n.z <= 0.001) null else Face(points.map { val perspective=3.5/(3.5-it.z); Pair(it.x*perspective,-it.y*perspective) }, .35+.65*n.z,points.sumOf { it.z }/points.size)
+        val yaw = spin + when (sides) { 4 -> -0.63; 6 -> -0.48; 8 -> -0.42; 12 -> -0.18; else -> 0.0 }
+        val pitch = spin * 0.67 + when (sides) {
+            2 -> 0.32
+            4 -> -0.53
+            6 -> 0.39
+            8 -> -0.42
+            10 -> -0.18
+            12 -> 0.16
+            else -> 0.0
+        }
+        val rotated = mesh.vertices.map { v ->
+            val u = v.dot(right)
+            val w = v.dot(up)
+            val x = u*cos(twist) - w*sin(twist)
+            val y = u*sin(twist) + w*cos(twist)
+            val z = v.dot(normal)
+            val d = z*cos(yaw) - x*sin(yaw)
+            V(x*cos(yaw)+z*sin(yaw), y*cos(pitch)-d*sin(pitch), y*sin(pitch)+d*cos(pitch))
+        }
+        val light = V(-0.56, 0.72, 0.58).unit()
+        return faces.mapIndexedNotNull { index, ids ->
+            val points = ids.map { rotated[it] }
+            val n = (points[1]-points[0]).cross(points[2]-points[0]).unit()
+            if (n.z * 5.0 <= n.dot(points[0])) null else Face(
+                points.map { val k = 4.88/(5.0-it.z); Pair(it.x*k, -it.y*k) },
+                n.dot(light), points.sumOf { it.z }/points.size, index, n.z)
         }.sortedBy { it.depth }
     }
 }

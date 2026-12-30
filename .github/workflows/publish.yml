@@ -172,7 +172,7 @@ jobs:
           gh release create "v$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Roleplay Status $VERSION" \
+            --title "Roleplay Status & Essentials $VERSION" \
             --notes-file release/build/release-notes.md \
             "release/fabric/build/libs/roleplay-status-fabric-$VERSION.jar" \
             "release/neoforge/build/libs/roleplay-status-neoforge-$VERSION.jar"

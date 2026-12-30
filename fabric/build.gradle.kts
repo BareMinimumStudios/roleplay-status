@@ -10,6 +10,9 @@ val fabric_kotlin_version = providers.gradleProperty("fabric_kotlin_version").ge
 val fzzy_config_version = providers.gradleProperty("fzzy_config_version").get()
 
 dependencies {
+    val remnant = "maven.modrinth:oLPaySSb:3.1.0+1.21.1-fabric"
+    modImplementation(remnant)
+    include(remnant)
     minecraft("com.mojang:minecraft:$minecraft_version")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:$loader_version")

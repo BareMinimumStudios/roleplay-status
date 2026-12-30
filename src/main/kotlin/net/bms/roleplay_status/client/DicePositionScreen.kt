@@ -2,7 +2,6 @@ package net.bms.roleplay_status.client
 
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractSliderButton
-import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import kotlin.math.roundToInt
@@ -31,6 +30,14 @@ class DicePositionScreen(private val parent: Screen) : Screen(Component.translat
                 message = Component.translatable("gui.roleplay_status.dice_size", (50 + value * 100).roundToInt())
             }
 
+            override fun renderWidget(g: GuiGraphics, mx: Int, my: Int, delta: Float) {
+                val center = this.x+4+((this.width-8)*value).roundToInt()
+                MenuStyle.box(g, this.x, this.y+13, this.width, 4, 0xFF454852.toInt())
+                g.fill(this.x+2, this.y+14, center, this.y+16, -1)
+                MenuStyle.box(g, center-4, this.y+11, 8, 8, if (isHoveredOrFocused) -1 else 0xFFD7D9DE.toInt())
+                g.drawCenteredString(font, message, this.x+this.width/2, this.y, -1)
+            }
+
             override fun applyValue() {
                 scale = (50 + value * 100).roundToInt()
             }
@@ -39,26 +46,26 @@ class DicePositionScreen(private val parent: Screen) : Screen(Component.translat
         val gap = 4
         val buttonWidth = (panelWidth - gap * 2) / 3
         val buttonTop = height - 30
-        addRenderableWidget(Button.builder(Component.translatable("controls.reset")) {
+        addRenderableWidget(MenuButton(left, buttonTop, buttonWidth, 20, Component.translatable("controls.reset")) {
             x = 0
             y = 0
             scale = 100
             rebuildWidgets()
-        }.bounds(left, buttonTop, buttonWidth, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel")) { onClose() }
-            .bounds(left + buttonWidth + gap, buttonTop, buttonWidth, 20).build())
+        })
+        addRenderableWidget(MenuButton(left+buttonWidth+gap, buttonTop, buttonWidth, 20, Component.translatable("gui.cancel")) { onClose() })
         val saveX = left + 2 * (buttonWidth + gap)
-        addRenderableWidget(Button.builder(Component.translatable("gui.roleplay_status.save")) {
+        addRenderableWidget(MenuButton(saveX, buttonTop, left+panelWidth-saveX, 20, Component.translatable("gui.roleplay_status.save"), primary = true) {
             ClientStatusRuntime.saveDicePanel(x, y, scale)
             onClose()
-        }.bounds(saveX, buttonTop, left + panelWidth - saveX, 20).build())
+        })
     }
 
     override fun renderBackground(g: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         // Keep the world and other HUD mods visible for placement; omit the normal screen blur.
     }
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
-        graphics.fill(0, height - 82, width, height, 0xDD11151D.toInt())
+        val span = minOf(300, width-16)
+        MenuStyle.panel(graphics, (width-span)/2-7, height-84, span+14, 81)
         DiceOverlay.preview(graphics, x, y, scale)
         graphics.drawCenteredString(
             font, Component.translatable("gui.roleplay_status.dice_drag"), width / 2, height - 77, 0xFFFFFF

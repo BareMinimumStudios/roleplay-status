@@ -9,6 +9,18 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StatusPayloadTest {
+    @Test void roundTripsChatWheelSelection() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            var codec = StatusPayloads.INSTANCE.getCHANNEL_CODEC();
+            for (int mode = 0; mode <= 4; mode++) {
+                var payload = new StatusPayloads.Channel(mode, mode == 0);
+                codec.encode(buf, payload);
+                assertEquals(payload, codec.decode(buf));
+            }
+        } finally { buf.release(); }
+    }
+
     @Test void roundTripsPlayerIdentityStateAndRemovalOnTheWire() {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {

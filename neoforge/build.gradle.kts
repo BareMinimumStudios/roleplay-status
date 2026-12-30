@@ -26,6 +26,9 @@ neoForge {
 }
 
 dependencies {
+    val remnant = "maven.modrinth:oLPaySSb:3.1.0+1.21.1-neoforge"
+    implementation(remnant)
+    jarJar(remnant)
     implementation("maven.modrinth:fzzy-config:$fzzy_neoforge_version")
     implementation("thedarkcolour:kotlinforforge-neoforge:$kotlin_for_forge_version")
 }

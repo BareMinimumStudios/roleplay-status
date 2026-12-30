@@ -8,6 +8,32 @@ import com.google.gson.Gson;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DiceTest {
+    @Test void percentileInscriptionsRepresentEveryServerResult() {
+        for (int result = 1; result <= 100; result++) {
+            String tens = DieSprite.inscription(10, DieSprite.percentile(result, true), 0);
+            String units = DieSprite.inscription(10, DieSprite.percentile(result, false), 0);
+            assertEquals(2, tens.length());
+            assertEquals(1, units.length());
+            assertEquals(result % 100, Integer.parseInt(tens) + Integer.parseInt(units));
+        }
+    }
+
+    @Test void spriteFramesStayInBoundsAndSettleOnTheResult() {
+        for (int sides : List.of(2, 4, 6, 8, 10, 12, 20)) {
+            for (int frame = 0; frame <= DieSprite.LAST; frame++) {
+                var pixels = DieSprite.raster(sides, sides, frame, frame % 4, DieSprite.Finish.CLASSIC);
+                assertEquals(48*48, pixels.length);
+                assertTrue(Arrays.stream(pixels).anyMatch(c -> c != 0));
+            }
+            for (int result = 1; result <= sides; result++) {
+                assertEquals(Integer.toString(result), DieSprite.inscription(sides, result, 0));
+                var face = DieSprite.raster(sides, result, DieSprite.LAST, 0, DieSprite.Finish.RUBY);
+                assertTrue(Arrays.stream(face).anyMatch(c -> c == 0xFFF8DD));
+                assertArrayEquals(face, DieSprite.raster(sides, result, DieSprite.LAST, 3, DieSprite.Finish.RUBY));
+            }
+        }
+    }
+
     @Test void parsesSupportedNotationAndRejectsUnsafeOrUnsupportedRolls() {
         assertEquals(new DiceExpression(1,20,0), DiceExpression.parse("d20"));
         assertEquals(new DiceExpression(2,6,0), DiceExpression.parse("2d6"));

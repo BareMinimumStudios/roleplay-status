@@ -1,6 +1,8 @@
 package net.bms.roleplay_status.neoforge
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.bms.roleplay_status.identity.Identities
+import net.bms.roleplay_status.chat.ProximityChat
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.bms.roleplay_status.dice.DiceCommands
 import net.bms.roleplay_status.waypoint.WaypointCommands
@@ -25,7 +27,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 class NeoForgeEntrypoint(bus: IEventBus) {
     init {
         RoleplayStatus.initialize(FMLPaths.CONFIGDIR.get())
-        NeoForge.EVENT_BUS.addListener<RegisterCommandsEvent> { event -> DiceCommands.register(event.dispatcher); WaypointCommands.register(event.dispatcher) }
+        NeoForge.EVENT_BUS.addListener<RegisterCommandsEvent> { event -> DiceCommands.register(event.dispatcher); WaypointCommands.register(event.dispatcher); ProximityChat.register(event.dispatcher); Identities.register(event.dispatcher) }
         DiceCommands.sendAnimation = { player, packet ->
             if (player.connection.hasChannel(DicePayload.TYPE)) PacketDistributor.sendToPlayer(player, packet)
         }
@@ -39,8 +41,17 @@ class NeoForgeEntrypoint(bus: IEventBus) {
             registrar.playToServer(StatusPayloads.HELLO, StatusPayloads.HELLO_CODEC) { packet, context ->
                 context.enqueueWork { ServerStatuses.hello(context.player() as ServerPlayer, packet.protocol) }
             }
+            registrar.playToServer(StatusPayloads.EDIT_NAME, StatusPayloads.EDIT_NAME_CODEC) { packet, context ->
+                context.enqueueWork { Identities.update(context.player() as ServerPlayer, packet.raw, packet.prefix, packet.suffix, true) }
+            }
+            registrar.playToClient(StatusPayloads.NAME, StatusPayloads.NAME_CODEC) { packet, context ->
+                context.enqueueWork { NeoForgeClient.name(packet) }
+            }
             registrar.playToServer(StatusPayloads.CHANGE, StatusPayloads.CHANGE_CODEC) { packet, context ->
                 context.enqueueWork { ServerStatuses.change(context.player() as ServerPlayer, packet.status, packet.noSleep, packet.minutes) }
+            }
+            registrar.playToClient(StatusPayloads.CHANNEL, StatusPayloads.CHANNEL_CODEC) { packet, context ->
+                context.enqueueWork { NeoForgeClient.channel(packet) }
             }
             registrar.playToClient(StatusPayloads.READY, StatusPayloads.READY_CODEC) { packet, context ->
                 context.enqueueWork { NeoForgeClient.ready(packet) }

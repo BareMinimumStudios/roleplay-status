@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "roleplay_status",
   "version": "${version}",
-  "name": "Roleplay Status",
-  "description": "Show your status in Tab, roll dice nearby, and share waypoints with other players.",
+  "name": "Roleplay Status & Essentials",
+  "description": "Choose a roleplay name and status, chat by distance, roll dice and share waypoints with nearby players.",
   "authors": [
     "pokesmells",
     "Bare Minimum Studios"

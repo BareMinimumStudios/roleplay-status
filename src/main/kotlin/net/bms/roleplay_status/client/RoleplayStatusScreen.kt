@@ -4,8 +4,6 @@ import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava
 import net.bms.roleplay_status.RoleplayStatus
 import net.bms.roleplay_status.StatusCatalog
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.Button
-import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 
@@ -24,87 +22,87 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
     private var noSleep = false
     private var colorblind = false
 
+    private var ready = false
+    private var pages = 1
+    private var footer = 0
+
     override fun init() {
-        panelWidth = minOf(340, width - 12)
-        columns = if (panelWidth >= 290) 2 else 1
-        val rows = ((height - 151) / 24).coerceIn(1, 4)
-        val perPage = rows * columns
+        panelWidth = minOf(338, width - 14)
+        columns = if (panelWidth >= 264) 2 else 1
+        val pitch = ((height - 138) / 4).coerceIn(22, 29)
         snapshot = ClientStatusRuntime.definitions()
-        val pages = maxOf(1, (snapshot.size + perPage - 1) / perPage)
+        val rows = ((height - 138) / pitch).coerceIn(1, 4)
+            .coerceAtMost(maxOf(1, (snapshot.size + columns - 1) / columns))
+        val perPage = rows * columns
+        pages = maxOf(1, (snapshot.size + perPage - 1) / perPage)
         page = page.coerceIn(0, pages - 1)
-        visible = snapshot.subList(page * perPage, minOf(snapshot.size, (page + 1) * perPage))
-        panelHeight = 147 + rows * 24
+        visible = snapshot.drop(page * perPage).take(perPage)
+        panelHeight = 128 + rows * pitch
         left = (width - panelWidth) / 2
         top = (height - panelHeight) / 2
+        ready = ClientStatusRuntime.ready
         colorblind = ClientStatusRuntime.colorblindMode()
         val manager = ClientStatusRuntime.self()
         selected = manager.status
         noSleep = manager.noSleep
-        val cellWidth = (panelWidth - 24) / columns
+
+        val x = left+12
+        val span = panelWidth-24
+        val half = (span-6)/2
+        val minutes = durations[duration]
+        addRenderableWidget(MenuButton(x+span-92, top+9, 92, 20,
+            Component.literal(if (minutes == 0) "Permanent" else "$minutes min"), clock = true,
+            hint = Component.literal("Choose a duration, then select a status.")) {
+            duration = (duration+1) % durations.size
+            rebuildWidgets()
+        })
         visible.forEachIndexed { i, definition ->
-            val current = definition.id == selected
-            val buttonWidth = cellWidth - 18
-            val full = (if (current) "\u2713 " else "") + definition.label
-            val text = if (font.width(full) <= buttonWidth - 12) full else
-                font.plainSubstrByWidth(full, maxOf(0, buttonWidth - 24)) + "\u2026"
-            val button = Button.builder(Component.literal(text)) {
+            val cellWidth = if (columns == 1) span else half
+            val title = Component.literal(definition.label)
+            addRenderableWidget(MenuButton(x+(i%columns)*(cellWidth+6), top+39+(i/columns)*pitch,
+                cellWidth, pitch-4, title, swatch = definition.rgb,
+                shape = IndicatorShapes.forStatus(definition.id, colorblind), chosen = definition.id == selected,
+                hint = if (font.width(title) > cellWidth-42) title else null) {
                 ClientStatusRuntime.request(definition.id, ClientStatusRuntime.self().noSleep, durations[duration])
                 duration = 0
                 rebuildWidgets()
-            }.bounds(left + 26 + (i % columns) * cellWidth, top + 43 + (i / columns) * 24, buttonWidth, 20)
-                .tooltip(Tooltip.create(Component.literal(definition.label))).build()
-            button.active = ClientStatusRuntime.ready
-            addRenderableWidget(button)
+            }).active = ready
         }
-        val footer = top + 47 + rows * 24
+        footer = top+41+rows*pitch
         if (pages > 1) {
-            val previous = Button.builder(Component.literal("\u2039")) { page--; rebuildWidgets() }
-                .bounds(left + 12, footer, 24, 20).build()
-            previous.active = page > 0
-            addRenderableWidget(previous)
-            val next = Button.builder(Component.literal("\u203a")) { page++; rebuildWidgets() }
-                .bounds(left + panelWidth - 36, footer, 24, 20).build()
-            next.active = page < pages - 1
-            addRenderableWidget(next)
+            addRenderableWidget(MenuButton(x+span-142, top+9, 21, 20, Component.literal("‹")) {
+                page--; rebuildWidgets()
+            }).active = page > 0
+            addRenderableWidget(MenuButton(x+span-118, top+9, 21, 20, Component.literal("›")) {
+                page++; rebuildWidgets()
+            }).active = page+1 < pages
         }
-        val inside = panelWidth - if (pages > 1) 80 else 24
-        val slot = (inside - 4) / 2
-        val start = left + (panelWidth - inside) / 2
-        val minutes = durations[duration]
-        addRenderableWidget(Button.builder(Component.literal(if (minutes == 0) "Permanent" else "$minutes min")) {
-            duration = (duration + 1) % durations.size
-            rebuildWidgets()
-        }.bounds(start, footer, slot, 20)
-            .tooltip(Tooltip.create(Component.literal("Choose a duration, then click a status."))).build())
-        val sleep = Button.builder(Component.translatable("gui.roleplay_status.no_sleep",
-            Component.translatable(if (noSleep) "options.on" else "options.off"))) {
-            ClientStatusRuntime.request(ClientStatusRuntime.self().status, !ClientStatusRuntime.self().noSleep)
-        }.bounds(start + slot + 4, footer, slot, 20)
-            .tooltip(Tooltip.create(Component.translatable("gui.roleplay_status.no_sleep.help"))).build()
-        sleep.active = ClientStatusRuntime.ready
-        addRenderableWidget(sleep)
-        val half = (panelWidth - 30) / 2
-        addRenderableWidget(Button.builder(Component.literal("Waypoints")) {
-            minecraft?.setScreen(ActivityScreen(this, true))
-        }.bounds(left + 12, footer + 24, half, 20).build())
-        addRenderableWidget(Button.builder(Component.literal("Roll history")) {
-            minecraft?.setScreen(ActivityScreen(this, false))
-        }.bounds(left + 18 + half, footer + 24, half, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.roleplay_status.configure")) {
-            ConfigApiJava.openScreen(RoleplayStatus.MOD_ID)
-        }.bounds(left + 12, footer + 72, half, 20)
-            .tooltip(Tooltip.create(Component.translatable("gui.roleplay_status.help"))).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.done")) { onClose() }
-            .bounds(left + 18 + half, footer + 72, half, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.roleplay_status.colorblind",
-            Component.translatable(if (colorblind) "options.on" else "options.off"))) {
+        addRenderableWidget(MenuButton(x, footer, half, 20, Component.literal("No Sleep"), toggle = noSleep,
+            hint = Component.translatable("gui.roleplay_status.no_sleep.help")) {
+            ClientStatusRuntime.request(ClientStatusRuntime.self().status, !noSleep)
+        }).active = ready
+        addRenderableWidget(MenuButton(x+half+6, footer, half, 20, Component.literal("Colorblind mode"),
+            toggle = colorblind, hint = Component.translatable("gui.roleplay_status.colorblind.help")) {
             ClientStatusRuntime.toggleColorblindMode()
             rebuildWidgets()
-        }.bounds(left + 12, footer + 48, half, 20)
-            .tooltip(Tooltip.create(Component.translatable("gui.roleplay_status.colorblind.help"))).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.roleplay_status.dice_position")) {
-            minecraft?.setScreen(DicePositionScreen(this))
-        }.bounds(left + 18 + half, footer + 48, half, 20).build())
+        })
+        fun tool(index: Int, text: String, action: () -> Unit): MenuButton {
+            val start = index*(span+4)/4
+            val end = (index+1)*(span+4)/4-4
+            return addRenderableWidget(MenuButton(x+start, footer+27, end-start, 20, Component.literal(text),
+                hint = if (font.width(text) > end-start-14) Component.literal(text) else null, action = action))
+        }
+        tool(0, "Character") { minecraft?.connection?.sendCommand("rpname") }.active = ready
+        tool(1, "Waypoints") { minecraft?.setScreen(ActivityScreen(this, true)) }
+        tool(2, if (span < 310) "Rolls" else "Roll history") { minecraft?.setScreen(ActivityScreen(this, false)) }
+        tool(3, "Dice HUD") { minecraft?.setScreen(DicePositionScreen(this)) }
+        addRenderableWidget(MenuButton(x, footer+54, half, 21, Component.translatable("gui.roleplay_status.configure"),
+            hint = Component.translatable("gui.roleplay_status.help")) {
+            ConfigApiJava.openScreen(RoleplayStatus.MOD_ID)
+        })
+        addRenderableWidget(MenuButton(x+half+6, footer+54, half, 21, Component.translatable("gui.done"), primary = true) {
+            onClose()
+        })
     }
 
     override fun tick() {
@@ -112,7 +110,7 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
         val manager = ClientStatusRuntime.self()
         val state = manager.status
         val sleep = manager.noSleep
-        if (snapshot != ClientStatusRuntime.definitions() || selected != state || sleep != noSleep ||
+        if (ready != ClientStatusRuntime.ready || snapshot != ClientStatusRuntime.definitions() || selected != state || sleep != noSleep ||
             colorblind != ClientStatusRuntime.colorblindMode()
         ) {
             rebuildWidgets()
@@ -121,21 +119,22 @@ class RoleplayStatusScreen : Screen(Component.translatable("gui.roleplay_status.
 
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         super.renderBackground(graphics, mouseX, mouseY, delta)
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xF21A1A1A.toInt())
-        graphics.fill(left, top, left + panelWidth, top + 2, 0xFFF2F2F2.toInt())
+        MenuStyle.panel(graphics, left, top, panelWidth, panelHeight)
+        graphics.fill(left+12, top+33, left+panelWidth-12, top+34, 0xFF383A43.toInt())
     }
 
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
         super.render(graphics, mouseX, mouseY, delta)
-        graphics.drawCenteredString(font, title, width / 2, top + 12, 0xFFF2F2F2.toInt())
-        graphics.drawCenteredString(font, Component.translatable(if (ClientStatusRuntime.ready) "gui.roleplay_status.subtitle" else "gui.roleplay_status.unavailable"),
-            width / 2, top + 27, 0xFFAAAAAA.toInt())
-        val cellWidth = (panelWidth - 24) / columns
-        visible.forEachIndexed { i, definition ->
-            val x = left + 12 + (i % columns) * cellWidth
-            val y = top + 49 + (i / columns) * 24
-            IndicatorRenderer.draw(graphics, x, y, 0xFF000000.toInt() or definition.rgb,
-                IndicatorShapes.forStatus(definition.id, colorblind))
+        val headingWidth = panelWidth - 32 - (if (pages > 1) 142 else 92)
+        val heading = if (font.width(title.copy().withStyle { it.withBold(true) }) <= headingWidth) {
+            title
+        } else {
+            Component.translatable("gui.roleplay_status.compact_title")
+        }
+        MenuStyle.heading(graphics, heading, left+13, top+15)
+        if (!ready) {
+            graphics.drawCenteredString(font, Component.translatable("gui.roleplay_status.unavailable"),
+                width/2, top+panelHeight+1, -1)
         }
     }
 

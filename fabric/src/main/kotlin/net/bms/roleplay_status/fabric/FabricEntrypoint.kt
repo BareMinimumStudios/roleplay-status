@@ -1,6 +1,8 @@
 package net.bms.roleplay_status.fabric
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.bms.roleplay_status.identity.Identities
+import net.bms.roleplay_status.chat.ProximityChat
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.bms.roleplay_status.dice.DiceCommands
 import net.bms.roleplay_status.waypoint.WaypointCommands
@@ -18,12 +20,18 @@ import net.fabricmc.loader.api.FabricLoader
 class FabricEntrypoint : ModInitializer {
     override fun onInitialize() {
         RoleplayStatus.initialize(FabricLoader.getInstance().configDir)
+        PayloadTypeRegistry.playC2S().register(StatusPayloads.EDIT_NAME, StatusPayloads.EDIT_NAME_CODEC)
+        PayloadTypeRegistry.playS2C().register(StatusPayloads.NAME, StatusPayloads.NAME_CODEC)
+        ServerPlayNetworking.registerGlobalReceiver(StatusPayloads.EDIT_NAME) { packet, context ->
+            context.server().execute { Identities.update(context.player(), packet.raw, packet.prefix, packet.suffix, true) }
+        }
         PayloadTypeRegistry.playC2S().register(StatusPayloads.HELLO, StatusPayloads.HELLO_CODEC)
         PayloadTypeRegistry.playC2S().register(StatusPayloads.CHANGE, StatusPayloads.CHANGE_CODEC)
+        PayloadTypeRegistry.playS2C().register(StatusPayloads.CHANNEL, StatusPayloads.CHANNEL_CODEC)
         PayloadTypeRegistry.playS2C().register(StatusPayloads.READY, StatusPayloads.READY_CODEC)
         PayloadTypeRegistry.playS2C().register(StatusPayloads.SYNC, StatusPayloads.SYNC_CODEC)
         PayloadTypeRegistry.playS2C().register(DicePayload.TYPE, DicePayload.CODEC)
-        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ -> DiceCommands.register(dispatcher); WaypointCommands.register(dispatcher) }
+        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ -> DiceCommands.register(dispatcher); WaypointCommands.register(dispatcher); ProximityChat.register(dispatcher); Identities.register(dispatcher) }
         DiceCommands.sendAnimation = { player, packet ->
             if (ServerPlayNetworking.canSend(player, DicePayload.TYPE)) ServerPlayNetworking.send(player, packet)
         }

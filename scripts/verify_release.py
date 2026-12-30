@@ -1,5 +1,6 @@
 """Verify one or both standalone loader artifacts before publishing."""
 import json
+from io import BytesIO
 import os
 import re
 import tomllib
@@ -38,10 +39,15 @@ for loader in loaders:
     assert not file.name.endswith("-sources.jar")
     with ZipFile(file) as jar:
         names = set(jar.namelist())
+        nested = [n for n in names if n.endswith(f"/oLPaySSb-3.1.0+1.21.1-{loader}.jar")]
+        assert len(nested) == 1, f"Missing bundled Remnant for {loader}"
+        with ZipFile(BytesIO(jar.read(nested[0]))) as remnant:
+            assert "LICENSE" in remnant.namelist()
+            assert "net/bms/remnant/api/PlayerLedger.class" in remnant.namelist()
         if loader == "fabric":
             metadata = json.loads(jar.read("fabric.mod.json"))
             assert metadata["id"] == "roleplay_status"
-            assert metadata["name"] == "Roleplay Status"
+            assert metadata["name"] == "Roleplay Status & Essentials"
             assert metadata["version"] == version
             assert metadata["depends"]["minecraft"] == "1.21.1"
             assert "status" not in metadata["depends"]
@@ -59,6 +65,7 @@ for loader in loaders:
             assert deps["fzzy_config"]["type"] == "required"
             assert deps["kotlinforforge"]["type"] == "required"
             assert metadata["loaderVersion"] == deps["kotlinforforge"]["versionRange"] == f"[{properties['kotlin_for_forge_version']},)"
+            assert mod["displayName"] == "Roleplay Status & Essentials"
             assert mod["logoFile"] == "assets/roleplay_status/icon.png"
             assert deps["minecraft"]["versionRange"] == "[1.21.1]"
             assert "status" not in deps or deps["status"]["type"] == "incompatible"
@@ -70,6 +77,7 @@ for loader in loaders:
         for feature in ("state/Presence", "client/ActivityScreen"):
             assert f"net/bms/roleplay_status/{feature}.class" in names
         screen = jar.read("net/bms/roleplay_status/client/RoleplayStatusScreen.class")
+        screen += jar.read("net/bms/roleplay_status/client/MenuButton.class")
         for symbol in ("\u2713", "\u2026", "\u2039", "\u203a"):
             assert symbol.encode("utf-8") in screen, f"Missing UI symbol: {symbol!a}"
             broken = symbol.encode("utf-8").decode("cp1252").encode("utf-8")
@@ -88,7 +96,7 @@ for loader in loaders:
             assert f"net/bms/roleplay_status/{feature}.class" in names, f"Missing waypoint feature: {feature}"
         assert "net/bms/roleplay_status/state/StatusData.class" in names
         mixins = json.loads(jar.read("roleplay_status.mixins.json"))
-        assert mixins["mixins"] == ["SleepStatusMixin"]
+        assert mixins["mixins"] == ["CharacterNameMixin", "SleepStatusMixin", "ProximityChatMixin", "ChatDecorationMixin", "DiscordMcChatMixin"]
         assert mixins["client"] == [
             "PlayerTabOverlayMixin",
             "ChatComponentAccessor",

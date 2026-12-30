@@ -15,6 +15,35 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StatusDataTest {
+    @Test void restoresBeforeTheFirstWorldSave(@TempDir Path folder) throws Exception {
+        var first = UUID.randomUUID();
+        var viewer = UUID.randomUUID();
+        var original = new StatusData().attach(folder);
+        assertTrue(original.rename(first, "Vaelith", "Captain", "of Dawn"));
+        original.rememberAccount(first, "TrailScout");
+        original.introduce(first, viewer);
+        var loaded = new StatusData().attach(folder);
+        assertEquals(original.identity(first), loaded.identity(first));
+        assertEquals(first, loaded.find("trailscout").getKey());
+        assertEquals("Captain Vaelith of Dawn", loaded.identity(first).getDisplay().getString());
+        assertTrue(loaded.identity(first).getKnown().contains(viewer));
+        assertEquals(1, loaded.identity(first).getHistory().size());
+    }
+
+    @Test void preservesIdentityAndRejectsRecoloredDuplicates() {
+        var id = UUID.randomUUID();
+        var data = new StatusData();
+        var code = data.identity(id).getCode();
+        assertTrue(data.rename(id, "&#112233Alex"));
+        assertFalse(data.rename(UUID.randomUUID(), "&aALEX"));
+        var saved = data.save(new CompoundTag(), RegistryAccess.EMPTY);
+        var loaded = StatusData.Companion.getFACTORY().deserializer().apply(saved, RegistryAccess.EMPTY);
+        assertEquals("&#112233Alex", loaded.identity(id).getRaw());
+        assertEquals(code, loaded.identity(id).getCode());
+        assertTrue(loaded.rename(id, ""));
+        assertEquals(code, loaded.identity(id).getCode());
+    }
+
     @Test void savesAndRestoresEachPlayersStatusAndSleepSetting() {
         var first = UUID.randomUUID();
         var second = UUID.randomUUID();

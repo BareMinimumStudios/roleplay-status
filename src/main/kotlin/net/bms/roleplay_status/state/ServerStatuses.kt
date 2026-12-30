@@ -1,7 +1,10 @@
 package net.bms.roleplay_status.state
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.bms.roleplay_status.chat.ProximityChat
 import net.minecraft.Util
+import net.minecraft.world.level.storage.LevelResource
+import net.bms.roleplay_status.identity.Identities
 import net.bms.roleplay_status.network.StatusPayloads
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
@@ -17,10 +20,12 @@ object ServerStatuses {
     private val lastChange = mutableMapOf<UUID, Int>()
     lateinit var send: (ServerPlayer, CustomPacketPayload) -> Unit
 
-    private fun data(server: MinecraftServer): StatusData =
+    fun subscribed(id: UUID) = id in subscribed
+    internal fun data(server: MinecraftServer): StatusData =
         server.overworld().dataStorage.computeIfAbsent(StatusData.FACTORY, "roleplay_status")
+            .attach(server.getWorldPath(LevelResource.ROOT).resolve("data/roleplay_status/identities"))
 
-    fun clear() { presence.clear(); displayed.clear(); subscribed.clear(); lastChange.clear(); lastHello.clear() }
+    fun clear() { Identities.clear(); ProximityChat.clear(); presence.clear(); displayed.clear(); subscribed.clear(); lastChange.clear(); lastHello.clear() }
     fun hello(player: ServerPlayer, protocol: Int) {
         if (player.server.playerList.getPlayer(player.uuid) !== player) return
         if (protocol != StatusPayloads.PROTOCOL) {
@@ -33,7 +38,13 @@ object ServerStatuses {
         lastHello[player.uuid] = server.tickCount
         val newlySubscribed = subscribed.add(player.uuid)
         send(player, StatusPayloads.Ready())
-        for (other in server.playerList.players) send(player, packet(other, current(other)))
+        for (other in server.playerList.players) {
+            send(player, packet(other, current(other)))
+            val name = Identities.packet(other, player)
+            if (name.raw.isNotEmpty()) send(player, name)
+        }
+        if (newlySubscribed) Identities.refresh(player)
+        if (newlySubscribed) ProximityChat.welcome(player) else ProximityChat.sync(player, force = true)
         if (newlySubscribed) broadcast(server, packet(player, current(player)))
     }
 
@@ -77,15 +88,19 @@ object ServerStatuses {
     }
 
     fun tick(server: MinecraftServer) {
-        if (server.tickCount % 20 == 0) server.playerList.players.forEach(::refresh)
+        if (server.tickCount % 20 == 0) Identities.checkSettings(server)
+        if (server.tickCount % 20 == 0) server.playerList.players.forEach { refresh(it); ProximityChat.sync(it) }
     }
 
     fun join(player: ServerPlayer) {
+        Identities.join(player)
         presence[player.uuid] = Presence().apply { select("", 0, Util.getMillis()) }
         refresh(player)
     }
 
     fun leave(player: ServerPlayer) {
+        Identities.leave(player.uuid)
+        ProximityChat.leave(player.uuid)
         presence.remove(player.uuid)
         displayed.remove(player.uuid)
         subscribed.remove(player.uuid)

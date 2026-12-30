@@ -4,9 +4,9 @@ license="BML-1.1"
 [[mods]]
 modId="roleplay_status"
 version="${version}"
-displayName="Roleplay Status"
+displayName="Roleplay Status & Essentials"
 authors="pokesmells, Bare Minimum Studios"
-description="Show your status in Tab, roll dice nearby, and share waypoints with other players."
+description="Choose a roleplay name and status, chat by distance, roll dice and share waypoints with nearby players."
 logoFile="assets/roleplay_status/icon.png"
 [[mixins]]
 config="roleplay_status.mixins.json"

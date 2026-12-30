@@ -1,8 +1,26 @@
 # Changelog
 
-This file records notable changes to Roleplay Status. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The version suffix identifies the Minecraft version. Historical dates use the repository release commits.
+This file records notable changes to Roleplay Status & Essentials. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/). The version suffix identifies the Minecraft version. Historical dates use the repository release commits.
 
 ## [Unreleased]
+
+## [2.1.0+1.21.1] - 2026-12-30
+
+### Added
+
+- Choose a color for solid pixel-art dice or keep the Classic palette. Each die tumbles and settles on the server result, including paired percentile dice for d100.
+- Open the character editor with U → Character, `/rp` or `/rpname`. Add optional titles, preview hex formatting and generate gradients with up to eight color stops. Both loaders bundle Remnant 3.1.0 for offline identity lookups.
+- Add optional introductions, anonymous roleplay IDs, staff name history, Guardian editor auditing and per-player recovery files.
+- Hold Y for a radial text chat menu or use `/rpchat`. Choose 5, 15, 25 or 30 meters, or switch to Global.
+- Operators receive local messages across dimensions by default. Toggle staff monitoring with `/rpchat monitor`.
+- Customize range labels, distances, default channel, staff permissions and `/me` routing in Fzzy Config. Choose distance, channel name, icon or hidden tags with separate channel colors. The monochrome wheel supports three sizes, reduced motion and click selection. A channel indicator appears while typing.
+
+### Changed
+
+- Rename Roleplay Status to Roleplay Status & Essentials. Existing worlds, settings, commands and the `roleplay_status` mod ID stay the same.
+- Group status choices, display switches and shortcuts in a compact menu. Highlight the active status with a checkmark and matching outline. Use the same controls for character editing, waypoints, roll history and dice positioning.
+- Regular chat and `/me` now start at 15 meters. The server remembers each player's channel per world.
+- Update both clients and server to protocol 7. Check outbound Discord relays before enabling them.
 
 ## [2.0.7+1.21.1] - 2026-12-10
 
@@ -161,6 +179,7 @@ This file records notable changes to Roleplay Status. The format follows [Keep a
 - Sanitize display labels, avoid unnecessary texture rebuilds, and update an open screen when configuration or player state changes.
 
 [Unreleased]: https://github.com/BareMinimumStudios/roleplay-status/commits/main/
+[2.1.0+1.21.1]: #2101211---2026-12-30
 [2.0.7+1.21.1]: #2071211---2026-12-10
 [2.0.6+1.21.1]: #2061211---2026-12-10
 [2.0.5+1.21.1]: #2051211---2026-12-05

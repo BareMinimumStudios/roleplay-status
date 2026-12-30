@@ -1,6 +1,7 @@
 package net.bms.roleplay_status.dice
 
 import com.mojang.brigadier.CommandDispatcher
+import net.bms.roleplay_status.identity.Identities
 import com.mojang.brigadier.arguments.StringArgumentType
 import net.bms.roleplay_status.RoleplayStatus
 import net.minecraft.commands.CommandSourceStack
@@ -42,22 +43,22 @@ object DiceCommands {
         val total = expression.total(results)
         val range = config.range.get()
         lastRoll[player.uuid] = now
-        val packet = DicePayload(player.gameProfile.name,expression,results,reason)
-        val message = Component.literal("[Roll] ").withStyle(ChatFormatting.GOLD)
-            .append((player.displayName ?: player.name).copy().withStyle(ChatFormatting.WHITE))
+        val details = Component.empty()
             .append(Component.literal(" rolled ${expression.notation}: ").withStyle(ChatFormatting.GRAY))
             .append(Component.literal(total.toString()).withStyle(ChatFormatting.AQUA))
             .append(Component.literal(" [${results.joinToString(", ")}${if(expression.modifier != 0) "; modifier ${expression.modifier}" else ""}]").withStyle(ChatFormatting.GRAY))
         when (expression.mode) {
-            DiceExpression.Mode.ADVANTAGE -> message.append(" (advantage, kept ${results.max()})")
-            DiceExpression.Mode.DISADVANTAGE -> message.append(" (disadvantage, kept ${results.min()})")
+            DiceExpression.Mode.ADVANTAGE -> details.append(" (advantage, kept ${results.max()})")
+            DiceExpression.Mode.DISADVANTAGE -> details.append(" (disadvantage, kept ${results.min()})")
             DiceExpression.Mode.NORMAL -> Unit
         }
-        if (reason.isNotEmpty()) message.append(Component.literal(" - $reason").withStyle(ChatFormatting.GRAY))
+        if (reason.isNotEmpty()) details.append(Component.literal(" - $reason").withStyle(ChatFormatting.GRAY))
         level.players().forEach { recipient ->
             if (DiceExpression.withinRange(true, recipient.distanceToSqr(player), range)) {
-                recipient.sendSystemMessage(message)
-                sendAnimation(recipient,packet)
+                val actor = Identities.forViewer(player, recipient)
+                recipient.sendSystemMessage(Component.literal("[Roll] ").withStyle(ChatFormatting.GOLD)
+                    .append(actor.copy().withStyle(ChatFormatting.WHITE)).append(details))
+                sendAnimation(recipient, DicePayload(actor.string.take(64), expression, results, reason))
             }
         }
         return total

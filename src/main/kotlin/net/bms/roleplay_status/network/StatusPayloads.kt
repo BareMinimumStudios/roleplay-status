@@ -8,7 +8,25 @@ import net.minecraft.resources.ResourceLocation
 import java.util.UUID
 
 object StatusPayloads {
-    const val PROTOCOL = 4
+    const val PROTOCOL = 7
+    data class EditName(val raw: String, val prefix: String = "", val suffix: String = "") : CustomPacketPayload { override fun type() = EDIT_NAME }
+    val EDIT_NAME = type<EditName>("edit_name")
+    val EDIT_NAME_CODEC = codec({ EditName(it.readUtf(1024), it.readUtf(512), it.readUtf(512)) }, { buf, value -> buf.writeUtf(value.raw, 1024).writeUtf(value.prefix, 512).writeUtf(value.suffix, 512) })
+    data class Name(val id: UUID, val raw: String, val open: Boolean = false, val prefix: String = "", val suffix: String = "") : CustomPacketPayload { override fun type() = NAME }
+    val NAME = type<Name>("name")
+    val NAME_CODEC = codec({ Name(it.readUUID(), it.readUtf(1024), it.readBoolean(), it.readUtf(512), it.readUtf(512)) }, { buf, value ->
+        buf.writeUUID(value.id)
+        buf.writeUtf(value.raw, 1024)
+        buf.writeBoolean(value.open)
+        buf.writeUtf(value.prefix, 512)
+        buf.writeUtf(value.suffix, 512)
+    })
+    data class Channel(val mode: Int, val open: Boolean) : CustomPacketPayload { override fun type() = CHANNEL }
+    val CHANNEL = type<Channel>("channel")
+    val CHANNEL_CODEC = codec({ Channel(it.readVarInt(), it.readBoolean()) }, { buf, value ->
+        buf.writeVarInt(value.mode)
+        buf.writeBoolean(value.open)
+    })
     private fun <T : CustomPacketPayload> type(path: String) =
         CustomPacketPayload.Type<T>(ResourceLocation.fromNamespaceAndPath(RoleplayStatus.MOD_ID, path))
     val HELLO = type<Hello>("hello")
