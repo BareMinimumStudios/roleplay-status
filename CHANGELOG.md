@@ -12,7 +12,13 @@ This file records notable changes to Roleplay Status & Essentials. The format fo
 
 ### Changed
 
+- Bundle Remnant 3.1.1 on every loader for command completion, Forge pack metadata and safer offline snapshots.
 - Colors, gradients and formatting now require operator level 2 by default. Restricted styles disappear without deleting saved formatting. Server checks apply to both commands and editor saves.
+
+### Fixed
+
+- Use Kotlin for Forge’s event bus and include pack metadata on Forge 1.20.1.
+- Register compatible command arguments, suggestions and permission checks on Fabric and NeoForge 26.4 and 26.4.1.
 
 ## [2.1.0+1.21.1] - 2026-12-30
 

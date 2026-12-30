@@ -34,7 +34,7 @@ Sam missed the whisper but saw the roll. **Chat, rolls and waypoint sharing have
 
 ## Install
 
-Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.0 is bundled.
+Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.1 is bundled.
 
 | Minecraft | Java | Fabric API | Forge or NeoForge | Kotlin for Forge |
 | --- | --- | --- | --- | --- |

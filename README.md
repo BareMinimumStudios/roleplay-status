@@ -234,7 +234,7 @@ Only the recipients get the coordinates and dimension in chat. You get a deliver
 
 ## Install
 
-Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.0 is bundled.
+Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.1 is bundled.
 
 | Minecraft | Java | Fabric API | Forge or NeoForge | Kotlin for Forge |
 | --- | --- | --- | --- | --- |

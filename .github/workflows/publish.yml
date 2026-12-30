@@ -109,6 +109,7 @@ jobs:
           game-versions: '${{ needs.targets.outputs.minecraft }}'
           java: ${{ needs.targets.outputs.java }}
           dependencies: |
+            remnant(embedded){modrinth:oLPaySSb}{curseforge:remnant-opc}
             fzzy_config(required){modrinth:hYykXjDp}{curseforge:fzzy-config}
             ${{ matrix.loader == 'fabric' && 'fabric-api(required){modrinth:P7dR8mSH}{curseforge:fabric-api}' || 'kotlinforforge(required){modrinth:kotlin-for-forge}{curseforge:kotlin-for-forge}' }}
             ${{ matrix.loader == 'fabric' && 'fabric-language-kotlin(required){modrinth:fabric-language-kotlin}{curseforge:fabric-language-kotlin}' || '' }}

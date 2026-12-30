@@ -7,6 +7,10 @@
 5. Open **Actions → Prepare or publish** and select a version. Choose **prepare** to download both JARs, `CHANGELOG.md` and `SHA256SUMS.txt` from the run artifacts. No storefront secrets are required for this check.
 6. Choose `modrinth`, `curseforge`, `github` or `all` to publish. Select `alpha`, `beta` or `release`. Storefront uploads can target one loader or both. GitHub always attaches both JARs and tags the selected version, for example `v2.1.0+26.4.1`.
 
+## Bundled Remnant
+
+Each build embeds the published Remnant 3.1.1 JAR for its loader and Minecraft version. Fabric uses nested JARs and Forge and NeoForge use JarJar. Release staging checks the loader registration, mod metadata and license before upload. The publish workflow marks Remnant as embedded on Modrinth and CurseForge. Players do not need a separate download.
+
 ## Queue and retry
 
 The workflow queues up to 100 pending runs per Minecraft version. Each version can run independently. Storefront loader uploads run one at a time within a release. Queuing a duplicate does not make an upload idempotent. Retry only the failed destination and loader. Regular pushes and tag pushes do not publish.
