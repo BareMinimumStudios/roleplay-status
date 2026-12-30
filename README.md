@@ -10,7 +10,7 @@
 <a href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
 </p>
 
-<p align="center"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client &amp; Server</strong></p>
+<p align="center"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge · NeoForge · Client &amp; Server</strong></p>
 
 **Roleplay Status & Essentials** brings character names, status badges, proximity chat, dice rolls and waypoint sharing to Minecraft.
 
@@ -198,15 +198,21 @@ Only the recipients get the coordinates and dimension in chat. You get a deliver
 
 ## Install
 
-Use **Minecraft 1.21.1** and **Java 21**. Install the matching loader build and its dependencies on the server and every participating client:
+Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.0 is bundled.
 
-| Fabric | NeoForge |
-| --- | --- |
-| Fabric Loader 0.19.5+ | NeoForge 21.1.266+ |
-| Fabric API 0.116.17+1.21.1 | — |
-| Fabric Language Kotlin 1.14.4+kotlin.2.5.0 or newer | Kotlin for Forge 5.14.0 or newer |
-| Fzzy Config 0.7.7+1.21 | Fzzy Config 0.7.7+fix1+1.21+neoforge |
-| `roleplay-status-fabric-2.1.0+1.21.1.jar` | `roleplay-status-neoforge-2.1.0+1.21.1.jar` |
+| Minecraft | Java | Fabric API | Forge or NeoForge | Kotlin for Forge |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | 0.92.12 | Forge 47.4.20 | 4.13.0 |
+| 1.21.1 | 21 | 0.116.19 | NeoForge 21.1.269 | 5.14.0 |
+| 26.3 | 25 | 0.168.0 | NeoForge 26.3.0.119 | 6.7.0 |
+| 26.4 | 25 | 0.169.4 | NeoForge 26.4.0.34-beta | 6.7.0 |
+| 26.4.1 | 25 | 0.170.1 | NeoForge 26.4.1.5-beta | 6.7.0 |
+
+- **Fabric** uses Fabric Loader 0.20.1, Fabric API and Fabric Language Kotlin 1.14.4+kotlin.2.5.0.
+- **Forge and NeoForge** use the corresponding Kotlin for Forge build shown above.
+- **All loaders** require Fzzy Config 0.7.7 for your game and loader. Use the 26.3 fix3 build on 26.3, the 26.4 build for both 26.4 and 26.4.1, and the 1.21 fix1 build on NeoForge 1.21.1.
+
+For example, a Forge server running 1.20.1 needs `roleplay-status-forge-2.1.0+1.20.1.jar`. Back up your world before changing game versions. A backport does not make newer Minecraft saves safe to downgrade.
 
 **Remove Status, older Roleplay Status, and Andromeda Status JARs before upgrading.** Version 2 replaces the addon with its own implementation. Keep `config/roleplay_status/statuses.json`; existing labels and colors retain their format. Legacy Andromeda labels and colors are imported when no new config exists, leaving the original file intact.
 
@@ -237,19 +243,18 @@ Server settings are saved in `config/roleplay_status/statuses.json`, `config/rol
 
 ## Build and publish
 
-Java 21, Python 3.11+, and the supplied **Gradle 9.9.4** wrapper are used for release checks.
+Use Python 3.11+ and the supplied Gradle 9.9.4 wrapper. Use JDK 21 to launch Gradle for 1.20.1 and 1.21.1, with JDK 17 also installed for 1.20.1. Use JDK 25 for 26.x.
 
-```text
-python scripts/release_notes.py --check
-gradlew.bat clean build
-python scripts/verify_release.py
+```powershell
+./scripts/build.ps1 -Minecraft 1.20.1
+./scripts/build.ps1 -Minecraft 26.4.1
 ```
 
-Build one loader with `gradlew.bat :fabric:build` or `gradlew.bat :neoforge:build`. On Linux/macOS use `./gradlew`. Helper scripts are available as `scripts/build.ps1` and `scripts/build.sh`, taking `both`, `fabric`, or `neoforge`.
+On Linux or macOS, run `bash scripts/build.sh -PminecraftTarget=26.3`. Omitting the target builds 1.21.1. Find the verified files under `build/release/<minecraft>/`.
 
-Installable JARs are written to `fabric/build/libs` and `neoforge/build/libs`. Sources JARs are for development. The Gradle build uses Kotlin DSL. Shared Kotlin lives in `src/main/kotlin`, and each loader module contains its own integration. The Java mixins handle Tab indicators, join reminder spacing, and sleep counting. Fabric uses Loom 1.17.21, NeoForge uses ModDevGradle 2.0.152, and Mixin MCP 1.7.1 remains enabled in the Fabric module.
+[Build and verify](.github/workflows/build.yml) checks all five game versions. [Prepare or publish](.github/workflows/publish.yml) defaults to **prepare**, which produces both JARs, release notes and checksums without uploading to a storefront. Choose a single Minecraft version per publish run. Runs for the same version queue, and different versions can proceed independently.
 
-[Build](.github/workflows/build.yml) tests each loader. [Publish](.github/workflows/publish.yml) first builds and verifies **both** JARs, then can publish two loader entries to **Modrinth project v5aMEMjW**, a single [GitHub Release](https://github.com/BareMinimumStudios/roleplay-status/releases) with both JARs, or separate loader entries to **CurseForge project 1834639**. The workflow can publish to all three and uses the matching changelog section. See [RELEASING.md](RELEASING.md). Storefront copy is available in [MOD_PAGE.md](docs/MOD_PAGE.md).
+See [release instructions](RELEASING.md) and the [shared storefront page](docs/MOD_PAGE.md).
 
 ## Credits and license
 

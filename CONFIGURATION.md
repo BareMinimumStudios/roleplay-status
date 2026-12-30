@@ -204,4 +204,4 @@ It is enabled by default and can be disabled without hiding chat results. Dice u
 their corresponding polyhedral shapes; d2 is a coin, and d100 uses two percentile d10s
 (00 + 0 means 100). The overlay previews up to four dice at a time; chat lists every
 individual result and the modifier. For multiple d100s it cycles through percentile pairs.
-Animations do not affect outcomes. Fabric and NeoForge on Minecraft 1.21.1 are supported.
+Animations do not affect outcomes. The same controls apply to every [supported version and loader](README.md#install).

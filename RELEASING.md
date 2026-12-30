@@ -1,25 +1,21 @@
 # Release Roleplay Status & Essentials
 
 1. Set the complete mod version in `gradle.properties`. Move published changes from `## [Unreleased]` into a dated heading such as `## [2.1.0+1.21.1] - 2026-12-30`, keeping the newest release first and grouping entries under change categories such as Added, Changed, or Fixed.
-2. With Java 21 and Python 3.11+, run `scripts/build.ps1` on Windows or `bash scripts/build.sh` on Linux/macOS. Both helpers validate the changelog before building and verifying the JARs.
-3. Complete the in-game checks below. Commit and push the reviewed changes and wait for both Build jobs to pass.
-4. For Modrinth, configure the repository Actions secret `MODRINTH_TOKEN` with Create versions access for project **v5aMEMjW**. For CurseForge, configure the Actions secret `CURSEFORGE_TOKEN` with upload access to project **1834639**.
-5. Open **Actions → Publish → Run workflow** on the intended branch. Choose `all`, `modrinth`, `curseforge`, or `github` as the target. Choose a loader if retrying a storefront upload.
+2. Follow the [build matrix](README.md#install). Keep `minecraft_version=1.21.1` as the reference target. Release staging replaces only the game suffix, using the same changelog for every target.
+3. Build with `./scripts/build.ps1 -Minecraft 26.4.1` or `bash scripts/build.sh -PminecraftTarget=26.4.1`. The default is 1.21.1. Run the game checks below on each selected loader before release.
+4. Push the reviewed changes. **Build and verify** runs all five targets on pushes and pull requests. You can also select a single version manually.
+5. Open **Actions → Prepare or publish** and select a version. Choose **prepare** to download both JARs, `CHANGELOG.md` and `SHA256SUMS.txt` from the run artifacts. No storefront secrets are required for this check.
+6. Choose `modrinth`, `curseforge`, `github` or `all` to publish. Select `alpha`, `beta` or `release`. Storefront uploads can target one loader or both. GitHub always attaches both JARs and tags the selected version, for example `v2.1.0+26.4.1`.
 
-The workflow builds and tests both loaders, verifies their JARs, and extracts the matching changelog section as UTF-8 before publishing. The GitHub job creates a public release tagged `v<mod_version>`, attaches both verified JARs, and uses the built-in GitHub Actions token. Choose `github` to backfill a release already on Modrinth. An existing GitHub release must be managed separately.
+## Queue and retry
 
-The Modrinth job uses MC Publish to create a version for each selected loader.
+The workflow queues up to 100 pending runs per Minecraft version. Each version can run independently. Storefront loader uploads run one at a time within a release. Queuing a duplicate does not make an upload idempotent. Retry only the failed destination and loader. Regular pushes and tag pushes do not publish.
 
-| Upload | Artifact | Required dependencies |
-| --- | --- | --- |
-| Fabric | `fabric/build/libs/roleplay-status-fabric-2.1.0+1.21.1.jar` | Fabric API, Fabric Language Kotlin, Fzzy Config |
-| NeoForge | `neoforge/build/libs/roleplay-status-neoforge-2.1.0+1.21.1.jar` | Kotlin for Forge, Fzzy Config |
+- Modrinth project `v5aMEMjW` requires `MODRINTH_TOKEN` with version upload access.
+- CurseForge project `1834639` requires `CURSEFORGE_TOKEN` with upload access.
+- GitHub Releases uses the workflow token with contents write permission.
 
-Modrinth and CurseForge use the same loader-specific display names and versions, for example `2.1.0+1.21.1-fabric` and `2.1.0+1.21.1-neoforge`. The Status dependency is absent from both uploads. Sources/development JARs are never uploaded. The same Modrinth project and secret work for both loaders.
-
-Uploads are sequential and independent: Modrinth does not offer an atomic two-loader upload. If one succeeds and the other fails, inspect the project, then choose only the failed loader when retrying to avoid duplicating the successful upload. A failed preflight build prevents all uploads.
-
-The CurseForge job uploads to project **1834639** and uses the version and loader in each display name, for example `2.1.0+1.21.1-fabric`. [MOD_PAGE.md](docs/MOD_PAGE.md) contains shared Modrinth and CurseForge copy; project description and icon updates are separate from version uploads. Use the [WebP logo](docs/branding/roleplay-status.webp) on Modrinth. Export it as a PNG for CurseForge.
+Both storefronts use `<mod-version>+<minecraft>-<loader>`, for example `2.1.0+1.20.1-forge`. Source JARs are excluded. Updating the public descriptions and icons is a separate step.
 
 ## CurseForge listing metadata
 
@@ -37,7 +33,7 @@ Use the [CurseForge author dashboard](https://authors.curseforge.com/#/projects/
 | Source | https://github.com/BareMinimumStudios/roleplay-status |
 | Issues | https://github.com/BareMinimumStudios/roleplay-status/issues |
 
-When submitting the project for review, upload the verified JARs separately. Tag each with Minecraft **1.21.1** and its matching loader, and use the display names `2.1.0+1.21.1-fabric` and `2.1.0+1.21.1-neoforge`. Use the matching [changelog section](CHANGELOG.md#2101211---2026-12-30) and the loader-specific dependencies listed above.
+When uploading manually, match the game version and loader in each filename. Include the staged changelog and the loader dependencies in the [installation table](README.md#install).
 
 Export the current notes for a manual upload with `python scripts/release_notes.py --output build/release-notes.md`.
 

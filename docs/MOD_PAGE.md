@@ -10,7 +10,7 @@
 <a style="display: inline-block; float: none;" href="https://discord.gg/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/branding/community.webp" width="144" height="30" alt="Community"></a><br>
 </div>
 
-<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 · Fabric + NeoForge · Java 21 · Client &amp; Server</strong><br></p>
+<p align="center" style="text-align: center;"><strong>Minecraft 1.20.1 · 1.21.1 · 26.3 · 26.4 · 26.4.1<br>Fabric · Forge · NeoForge · Client &amp; Server</strong><br></p>
 
 **Roleplay Status & Essentials** brings character names, status badges, proximity chat, dice rolls and waypoint sharing to Minecraft.
 
@@ -34,10 +34,21 @@ Sam missed the whisper but saw the roll. **Chat, rolls and waypoint sharing have
 
 ## Install
 
-**Upgrading to 2.1.0?** Update the Kotlin dependency on both the server and each client. Use Java 21 and choose the same loader on both ends.
+Install the **same Minecraft version and loader** on your server and each client. Choose one column of loader dependencies for your game version. Remnant 3.1.0 is bundled.
 
-- **Fabric** — Fabric Loader 0.19.5+, Fabric API, Fabric Language Kotlin 1.14.4+kotlin.2.5.0 or newer, and Fzzy Config 0.7.7+1.21.
-- **NeoForge** — NeoForge 21.1.266+, Kotlin for Forge 5.14.0 or newer, and Fzzy Config 0.7.7+fix1+1.21+neoforge.
+| Minecraft | Java | Fabric API | Forge or NeoForge | Kotlin for Forge |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | 0.92.12 | Forge 47.4.20 | 4.13.0 |
+| 1.21.1 | 21 | 0.116.19 | NeoForge 21.1.269 | 5.14.0 |
+| 26.3 | 25 | 0.168.0 | NeoForge 26.3.0.119 | 6.7.0 |
+| 26.4 | 25 | 0.169.4 | NeoForge 26.4.0.34-beta | 6.7.0 |
+| 26.4.1 | 25 | 0.170.1 | NeoForge 26.4.1.5-beta | 6.7.0 |
+
+- **Fabric** uses Fabric Loader 0.20.1, Fabric API and Fabric Language Kotlin 1.14.4+kotlin.2.5.0.
+- **Forge and NeoForge** use the corresponding Kotlin for Forge build shown above.
+- **All loaders** require Fzzy Config 0.7.7 for your game and loader. Use the 26.3 fix3 build on 26.3, the 26.4 build for both 26.4 and 26.4.1, and the 1.21 fix1 build on NeoForge 1.21.1.
+
+For example, a Forge server running 1.20.1 needs `roleplay-status-forge-2.1.0+1.20.1.jar`. Back up your world before changing game versions. A backport does not make newer Minecraft saves safe to downgrade.
 
 When upgrading from the old addon, remove **Status**, **Andromeda Status**, and older **Roleplay Status** JARs. Keep your configuration files. Old Status player selections start fresh; standalone selections persist afterward.
 

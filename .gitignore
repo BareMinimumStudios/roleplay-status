@@ -9,3 +9,5 @@ logs/
 crash-reports/
 *.log
 *.log.gz
+
+__pycache__/

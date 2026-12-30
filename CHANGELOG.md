@@ -8,6 +8,7 @@ This file records notable changes to Roleplay Status & Essentials. The format fo
 
 ### Added
 
+- Support Fabric and Forge on 1.20.1, Fabric and NeoForge on 1.21.1, 26.3, 26.4 and 26.4.1. Bundle Remnant 3.1.0 for each loader and Minecraft version.
 - Choose a color for solid pixel-art dice or keep the Classic palette. Each die tumbles and settles on the server result, including paired percentile dice for d100.
 - Open the character editor with U → Character, `/rp` or `/rpname`. Add optional titles, preview hex formatting and generate gradients with up to eight color stops. Both loaders bundle Remnant 3.1.0 for offline identity lookups.
 - Add optional introductions, anonymous roleplay IDs, staff name history, Guardian editor auditing and per-player recovery files.

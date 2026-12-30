@@ -11,9 +11,15 @@ pluginManagement {
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases")
         maven("https://maven.muon.rip/releases")
+        maven("https://maven.msrandom.net/repository/cloche/")
+        maven("https://libraries.minecraft.net")
+        mavenCentral()
         gradlePluginPortal()
     }
 }
 
 rootProject.name = "roleplay-status"
-include("fabric", "neoforge")
+val target = providers.gradleProperty("minecraftTarget").getOrElse("1.21.1")
+require(target in setOf("1.20.1", "1.21.1", "26.3", "26.4", "26.4.1"))
+if (target == "1.21.1") include("fabric", "neoforge")
+else rootProject.buildFileName = "ports.gradle.kts"

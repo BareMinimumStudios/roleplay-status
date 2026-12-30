@@ -1,17 +1,18 @@
-param([ValidateSet('both', 'fabric', 'neoforge')][string]$Loader = 'both')
+param(
+    [ValidateSet('both','all','fabric','forge','neoforge')][string]$Loader = 'both',
+    [ValidateSet('1.20.1','1.21.1','26.3','26.4','26.4.1')][string]$Minecraft = '1.21.1'
+)
 $ErrorActionPreference = 'Stop'
-$previousLoader = $env:RELEASE_LOADER
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
-    & python scripts/release_notes.py --check
-    if ($LASTEXITCODE -ne 0) { throw "Changelog validation failed" }
-    $task = if ($Loader -eq 'both') { 'build' } else { ":${Loader}:build" }
-    & .\gradlew.bat $task --console=plain
-    if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-    $env:RELEASE_LOADER = if ($Loader -eq 'both') { $null } else { $Loader }
-    & python scripts/verify_release.py
-    if ($LASTEXITCODE -ne 0) { throw 'Release verification failed' }
+    if ($Loader -eq 'both') { $Loader = 'all' }
+    python scripts/stage.py --minecraft $Minecraft --loader $Loader
+    if ($LASTEXITCODE) { throw 'Invalid target or changelog' }
+    $task = if ($Loader -ne 'all' -and $Minecraft -eq '1.21.1') { ":${Loader}:build" } else { 'build' }
+    & .\gradlew.bat "-PminecraftTarget=$Minecraft" $task --console=plain
+    if ($LASTEXITCODE) { throw 'Build failed' }
+    python scripts/stage.py --minecraft $Minecraft --loader $Loader --stage
+    if ($LASTEXITCODE) { throw 'Release verification failed' }
 } finally {
-    $env:RELEASE_LOADER = $previousLoader
     Pop-Location
 }

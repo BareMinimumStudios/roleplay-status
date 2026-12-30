@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.bms.roleplay_status.waypoint.WaypointCommands;
 import net.bms.roleplay_status.waypoint.WaypointShare;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WaypointShareTest {
     @Test
     void parsesEverySupportedCommandForm() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
         var dispatcher = new CommandDispatcher<CommandSourceStack>();
         WaypointCommands.INSTANCE.register(dispatcher);
         assertEquals(1, dispatcher.getRoot().getChildren().size());
