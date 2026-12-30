@@ -13,6 +13,12 @@ SECTION = re.compile(r"(?m)^## ")
 CATEGORIES = {"Added", "Changed", "Deprecated", "Removed", "Fixed", "Security"}
 
 
+def gradle_properties():
+    return dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text(
+        encoding="utf-8"
+    ).splitlines() if "=" in line and not line.lstrip().startswith("#"))
+
+
 def extract_release(text: str, version: str) -> str:
     headings = list(SECTION.finditer(text))
     if not headings or text[headings[0].start():].splitlines()[0] != "## [Unreleased]":
@@ -60,9 +66,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        properties = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text(
-            encoding="utf-8"
-        ).splitlines() if "=" in line and not line.lstrip().startswith("#"))
+        properties = gradle_properties()
         version = properties["mod_version"].strip()
         minecraft = properties["minecraft_version"].strip()
         if not re.fullmatch(VERSION, version) or version.split("+")[1] != minecraft:

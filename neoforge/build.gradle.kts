@@ -26,7 +26,8 @@ neoForge {
 }
 
 dependencies {
-    val remnant = "maven.modrinth:oLPaySSb:3.1.0+1.21.1-neoforge"
+    val remnantVersion = providers.gradleProperty("remnant_version").get()
+    val remnant = "maven.modrinth:oLPaySSb:$remnantVersion+1.21.1-neoforge"
     implementation(remnant)
     jarJar(remnant)
     implementation("maven.modrinth:fzzy-config:$fzzy_neoforge_version")

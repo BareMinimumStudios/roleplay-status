@@ -10,7 +10,7 @@ import sys
 import tomllib
 from zipfile import ZipFile
 
-from release_notes import ROOT, extract_release
+from release_notes import ROOT, extract_release, gradle_properties
 from release_targets import resolve
 
 
@@ -51,12 +51,24 @@ def verify(file, loader, mc, version, java):
             jar.getinfo(base + "neoforge/ForgeWire.class")
             if b"MixinConfigs: roleplay_status.mixins.json" not in jar.read("META-INF/MANIFEST.MF"):
                 raise ValueError("Forge mixins missing")
+        expected = gradle_properties()["remnant_version"]
         nested, = [path for path in jar.namelist() if "/oLPaySSb-" in path and path.endswith(".jar")]
+        if not nested.endswith(f"/oLPaySSb-{expected}+{mc}-{loader}.jar"):
+            raise ValueError(f"Unexpected Remnant dependency in {file}: {nested}")
+        if loader == "fabric":
+            registered = [item["file"] for item in json.loads(jar.read("fabric.mod.json"))["jars"]]
+        else:
+            registered = [item["path"] for item in json.loads(jar.read("META-INF/jarjar/metadata.json"))["jars"]]
+        if registered.count(nested) != 1:
+            raise ValueError(f"Remnant must be registered exactly once in {file}")
         with ZipFile(BytesIO(jar.read(nested))) as remnant:
+            if loader == "forge":
+                jar.getinfo("pack.mcmeta")
+                remnant.getinfo("pack.mcmeta")
             remnant.getinfo("net/bms/remnant/api/PlayerLedger.class")
             remnant.getinfo("LICENSE")
             rid, rv, compatible = metadata(remnant, loader)
-            if rid != "remnant" or rv != "3.1.0" or lower_bound(compatible) != mc:
+            if rid != "remnant" or rv != expected or lower_bound(compatible) != mc:
                 raise ValueError(f"Wrong Remnant {rid} {rv}")
         print(f"Verified {loader} {version} with Remnant {rv}")
 

@@ -6,6 +6,31 @@ def adapt(s, name, mc):
     s=re.sub(r'\b(player|p|sender)\.server\b',r'\1.level().server',s)
     s=s.replace('source.onlinePlayerNames','source.server.playerNames').replace('SharedSuggestionProvider','SuggestionContext').replace('commands.SuggestionContext','commands.suggestions.SuggestionContext').replace('ClientSuggestionProvider;', 'ClientSuggestionContext;').replace('ClientSuggestionProvider.class','ClientSuggestionContext.class')
     s=s.replace('listener.commands.root.getChild("rpwaypoint")?.getChild("saved") == null','!ClientStatusRuntime.ready')
+    if mc != '26.3':
+        # Minecraft's serializable arguments are required when building the command tree.
+        if name in ('Identities.kt', 'DiceCommands.kt', 'WaypointCommands.kt'):
+            s=s.replace('import com.mojang.brigadier.arguments.StringArgumentType', 'import net.minecraft.commands.arguments.StringArgument' + ('\nimport com.mojang.brigadier.arguments.StringArgumentType' if 'escapeIfRequired' in s else ''))
+            s=re.sub(r'StringArgumentType\.(?!escapeIfRequired)', 'StringArgument.', s)
+        if name == 'ProximityChat.kt':
+            s=s.replace('com.mojang.brigadier.arguments.IntegerArgumentType', 'net.minecraft.commands.arguments.IntegerArgument').replace('IntegerArgumentType.', 'IntegerArgument.')
+        if '.suggests {' in s:
+            s=s.replace('import com.mojang.brigadier.CommandDispatcher', 'import net.bms.roleplay_status.command.serverSuggestions\nimport com.mojang.brigadier.CommandDispatcher')
+            s=s.replace('.suggests {', '.serverSuggestions {')
+            s=s.replace('serverSuggestions { context, builder ->', 'serverSuggestions { sender, builder ->')
+            s=s.replace('val source = context.source', 'val source = sender', 1) if name=='WaypointCommands.kt' else s
+            s=s.replace('context.source.server.playerNames', 'sender.server.playerNames').replace('context.source.textName', 'sender.textName')
+            s=s.replace('context.source.server.levelKeys()', 'sender.server.levelKeys()')
+        if name == 'Identities.kt':
+            s=s.replace('import net.minecraft.commands.Commands', 'import net.minecraft.commands.Commands\nimport net.minecraft.server.permissions.PermissionCheck\nimport net.minecraft.server.permissions.Permissions')
+            s=s.replace('.requires { it.hasPermission(2) }', '.requires(Commands.hasPermission(PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))')
+        # Monitor permission depends on the live configuration, so check it on execution.
+        if name == 'ProximityChat.kt':
+            s=s.replace('.requires { it.player?.let(::staff) == true }.executes {', '.executes {')
+            s=s.replace('val off = mutedMonitor.add(p.uuid)', """if (!staff(p)) {
+                it.source.sendFailure(Component.literal("Chat monitoring is unavailable to you."))
+                return@executes 0
+            }
+            val off = mutedMonitor.add(p.uuid)""")
     s=s.replace('.hasPermissions(2)', '.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)').replace('it.hasPermission(2)','it.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)')
     s=s.replace('player.hasPermissions(config.operatorLevel.get())','''player.permissions().hasPermission(when (config.operatorLevel.get()) {
         1 -> net.minecraft.server.permissions.Permissions.COMMANDS_MODERATOR

@@ -1,11 +1,12 @@
 """Verify one or both standalone loader artifacts before publishing."""
 import json
-from io import BytesIO
 import os
 import re
 import tomllib
 from pathlib import Path
 from zipfile import ZipFile
+
+from release_notes import gradle_properties
 
 # Check local assets behind both the README and the public storefront URLs.
 raw = "https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/"
@@ -27,8 +28,7 @@ for page in (Path("README.md"), storefront):
         data = Path(path).read_bytes()
         assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", f"Invalid WebP in {page}: {src}"
 
-properties = dict(line.split("=", 1) for line in Path("gradle.properties").read_text().splitlines()
-                  if "=" in line and not line.startswith("#"))
+properties = gradle_properties()
 version = os.environ.get("RELEASE_VERSION", properties["mod_version"])
 requested = os.environ.get("RELEASE_LOADER")
 assert requested in (None, "fabric", "neoforge"), "Unknown release loader"
@@ -39,11 +39,6 @@ for loader in loaders:
     assert not file.name.endswith("-sources.jar")
     with ZipFile(file) as jar:
         names = set(jar.namelist())
-        nested = [n for n in names if n.endswith(f"/oLPaySSb-3.1.0+1.21.1-{loader}.jar")]
-        assert len(nested) == 1, f"Missing bundled Remnant for {loader}"
-        with ZipFile(BytesIO(jar.read(nested[0]))) as remnant:
-            assert "LICENSE" in remnant.namelist()
-            assert "net/bms/remnant/api/PlayerLedger.class" in remnant.namelist()
         if loader == "fabric":
             metadata = json.loads(jar.read("fabric.mod.json"))
             assert metadata["id"] == "roleplay_status"

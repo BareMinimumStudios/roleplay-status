@@ -16,7 +16,9 @@ def legacy(s,name):
     if name.startswith('NeoForge'):
         s=s.replace('net.neoforged.neoforge','net.minecraftforge').replace('net.neoforged','net.minecraftforge').replace('NeoForge.EVENT_BUS','MinecraftForge.EVENT_BUS').replace('common.NeoForge','common.MinecraftForge').replace('event.tick.ServerTickEvent','event.TickEvent.ServerTickEvent').replace('client.event.ClientTickEvent','event.TickEvent.ClientTickEvent').replace('ServerTickEvent.Post','ServerTickEvent').replace('ClientTickEvent.Post','ClientTickEvent')
         s=s.replace('ServerStatuses.tick(it.server)','if (it.phase == net.minecraftforge.event.TickEvent.Phase.END) ServerStatuses.tick(it.server)').replace('ClientStatusRuntime.tick()', 'if (it.phase == net.minecraftforge.event.TickEvent.Phase.END) ClientStatusRuntime.tick()')
-        s=s.replace('class NeoForgeEntrypoint(bus: IEventBus) {','class NeoForgeEntrypoint {\n    private val bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().modEventBus')
+        if name == 'NeoForgeEntrypoint.kt':
+            s=s.replace('import net.minecraftforge.bus.api.IEventBus','import thedarkcolour.kotlinforforge.KotlinModLoadingContext')
+        s=s.replace('class NeoForgeEntrypoint(bus: IEventBus) {','class NeoForgeEntrypoint {\n    private val bus = KotlinModLoadingContext.get().getKEventBus()')
         s=s.replace('if (player.connection.hasChannel(DicePayload.TYPE)) ','').replace('PacketDistributor.sendToPlayer(player, packet)','ForgeWire.send(player, packet)').replace('PacketDistributor.sendToServer','ForgeWire.channel.sendToServer')
         s=re.sub(r'        bus.addListener<RegisterPayloadHandlersEvent>.*?        NeoForge.EVENT_BUS|        bus.addListener<RegisterPayloadHandlersEvent>.*?        MinecraftForge.EVENT_BUS','        ForgeWire.register()\n        MinecraftForge.EVENT_BUS',s,flags=re.S)
         s=re.sub(r'import .*RegisterPayloadHandlersEvent\n','',s)

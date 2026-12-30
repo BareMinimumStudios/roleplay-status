@@ -8,19 +8,21 @@ val modern = mc != "1.20.1"
 val jdk = if (modern) 25 else 17
 val suffix = mc.replace(".", "")
 val other = if (modern) "neoforge" else "forge"
-data class Platform(val api: String, val neo: String, val fabricRemnant: String, val otherRemnant: String, val fabricConfig: String, val otherConfig: String)
+data class Platform(val api: String, val neo: String, val fabricConfig: String, val otherConfig: String)
 val versionsForGame = when(mc) {
-    "1.20.1" -> Platform("0.92.12", "", "v6kjij5d", "jbXOQXa5", "JHYH0fYB", "53kg5uoF")
-    "26.3" -> Platform("0.168.0", "26.3.0.119", "fYkK4e5c", "jcovz3J7", "YkOumqzV", "FS7j9uST")
-    "26.4" -> Platform("0.169.4", "26.4.0.34-beta", "qZ3lxtpi", "XQlcBgJa", "y3gu5Fw4", "JFuqSmSX")
-    "26.4.1" -> Platform("0.170.1", "26.4.1.5-beta", "sSmv5AL3", "kQOdrkl1", "y3gu5Fw4", "JFuqSmSX")
+    "1.20.1" -> Platform("0.92.12", "", "JHYH0fYB", "53kg5uoF")
+    "26.3" -> Platform("0.168.0", "26.3.0.119", "YkOumqzV", "FS7j9uST")
+    "26.4" -> Platform("0.169.4", "26.4.0.34-beta", "y3gu5Fw4", "JFuqSmSX")
+    "26.4.1" -> Platform("0.170.1", "26.4.1.5-beta", "y3gu5Fw4", "JFuqSmSX")
     else -> error("Unsupported version: $mc")
 }
 val fapi = "${versionsForGame.api}+$mc"
 val flk = "1.14.4+kotlin.2.5.0"
 val kff = if (modern) "6.7.0" else "4.13.0"
-val remFab = "maven.modrinth:oLPaySSb:${versionsForGame.fabricRemnant}"
-val remOther = "maven.modrinth:oLPaySSb:${versionsForGame.otherRemnant}"
+val patchedCommands = mc == "26.4" || mc == "26.4.1"
+val remnantVersion = providers.gradleProperty("remnant_version").get()
+val remFab = "maven.modrinth:oLPaySSb:$remnantVersion+$mc-fabric"
+val remOther = "maven.modrinth:oLPaySSb:$remnantVersion+$mc-$other"
 group = providers.gradleProperty("maven_group").get()
 version = providers.gradleProperty("mod_version").get().substringBefore("+") + "+" + mc
 layout.buildDirectory.set(layout.projectDirectory.dir("build/$mc"))
@@ -130,7 +132,10 @@ kotlin {
     for (loader in listOf("fabric", other)) {
         dependencies.add(project.sourceSets.getByName("$loader$suffix").compileOnlyConfigurationName, "net.luckperms:api:5.4")
         val dirs = listOf("common", loader).flatMap { part -> listOf(generated.map { it.dir(part) }, "ports/"+(if (modern) "modern" else "legacy")+"/"+part) }
-        sourceSets.named("$loader$suffix") { kotlin.setSrcDirs(dirs) }
+        sourceSets.named("$loader$suffix") {
+            kotlin.setSrcDirs(dirs)
+            if (patchedCommands) kotlin.srcDir("ports/26.4/common")
+        }
         project.sourceSets.named("$loader$suffix") { java.setSrcDirs(dirs) }
     }
 }
@@ -139,6 +144,7 @@ tasks.withType<JavaCompile>().configureEach { dependsOn(generatePort) }
 tasks.withType<ProcessResources>().configureEach {
     dependsOn(generatePort)
     from("LICENSE")
+    if (name == "processForge1201Resources") from("ports/legacy/pack.mcmeta")
 }
 
 // Run the Java test suite against the target's named Fabric classes.
