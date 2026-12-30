@@ -4,15 +4,13 @@ $dir=$PSScriptRoot
 $media="$dir/../media"
 $out=Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid())
 New-Item -ItemType Directory -Path $out | Out-Null
-# Decode the renderer's final frame and the original screenshot inputs.
+# The banner uses the last frame of the in-game dice renderer preview.
 @'
 const sharp=require("sharp"), [media,out]=process.argv.slice(2);
 (async()=>{
- for(const name of ["dice-shapes","tab-standard-original","tab-colorblind-ooc-original","tab-colorblind-open-rp-original"]){
-  const src=media+"/"+name+".webp";
-  const pages=(await sharp(src).metadata()).pages || 1;
-  await sharp(src,{page:pages-1}).png().toFile(out+"/"+name+".png");
- }
+ const src=media+"/dice-shapes.webp";
+ const {pages}=await sharp(src).metadata();
+ await sharp(src,{page:pages-1}).png().toFile(out+"/dice-shapes.png");
 })();
 '@ | node - $media $out
 if ($LASTEXITCODE) { throw 'Install sharp before rendering.' }
@@ -152,38 +150,13 @@ foreach($key in @('modrinth','curseforge','guide','source','community')){
  $bmp.Dispose()
 }
 
-# Keep the original Tab screenshots at native resolution.
-$labels=@('Standard indicators','Out of Character','Open to RP')
-$notes=@('Colors only','Colorblind mode with labels and a square outline','Colorblind mode with labels and a plus sign')
-$shots=@('standard','colorblind-ooc','colorblind-open-rp') | ForEach-Object { [Drawing.Bitmap]::new("$out/tab-$_-original.png") }
-$w=84+($shots|Measure-Object Width -Maximum).Maximum
-$h=439+($shots|Measure-Object Height -Sum).Sum
-$bmp=[Drawing.Bitmap]::new([int]$w,[int]$h)
-$g=[Drawing.Graphics]::FromImage($bmp)
-Paint-Box 0 0 $w $h $ink
-$g.SmoothingMode=[Drawing.Drawing2D.SmoothingMode]::AntiAlias
-Set-Lettering 'Tab indicators' 36 1 ($w/2) 58 $ivory
-$y=108
-for($i=0;$i -lt 3;$i++){
- $shot=$shots[$i]
- Paint-Box 18 $y ($w-36) ($shot.Height+90) '371F2C'
- Set-Lettering $labels[$i] 25 1 ($w/2) ($y+23) $ivory
- Set-Lettering $notes[$i] 19 0 ($w/2) ($y+51) $leaf
- $g.DrawImageUnscaled($shot,[int](($w-$shot.Width)/2),($y+72))
- $y+=$shot.Height+108
- $shot.Dispose()
-}
-$bmp.Save("$out/tab-accessibility-comparison.png",[Drawing.Imaging.ImageFormat]::Png)
-$g.Dispose()
-$bmp.Dispose()
 @'
-const sharp=require("sharp"), [out,dir,media]=process.argv.slice(2);
+const sharp=require("sharp"), [out,dir]=process.argv.slice(2);
 (async()=>{
- for (const name of ["roleplay-status","roleplay-status-banner","modrinth","curseforge","guide","source","community","tab-accessibility-comparison"]){
-  const dest=name.startsWith("tab-")?media:dir;
-  await sharp(out+"/"+name+".png").webp({lossless:true,effort:6}).toFile(dest+"/"+name+".webp");
+ for (const name of ["roleplay-status","roleplay-status-banner","modrinth","curseforge","guide","source","community"]){
+  await sharp(out+"/"+name+".png").webp({lossless:true,effort:6}).toFile(dir+"/"+name+".webp");
  }
 })();
-'@ | node - $out $dir $media
+'@ | node - $out $dir
 if($LASTEXITCODE){ throw 'WebP export failed' }
 Write-Output $out

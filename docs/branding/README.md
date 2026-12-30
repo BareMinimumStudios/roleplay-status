@@ -8,7 +8,7 @@ The ruby d20 is drawn on a 32 × 32 grid. The banner uses Georgia lettering, a b
 
 ## Regenerate
 
-Run these commands from the repository root on Windows with PowerShell, Georgia and Node.js installed. The script exports lossless WebP files and lays out the three original Tab screenshots at native resolution.
+Run these commands from the repository root on Windows with PowerShell, Georgia and Node.js installed. The script exports lossless WebP files.
 
 ```powershell
 npm.cmd install --prefix "$env:TEMP/roleplay-brand" --no-audit --no-fund sharp@0.34.5

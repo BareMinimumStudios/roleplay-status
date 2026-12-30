@@ -56,6 +56,10 @@ When upgrading from the old addon, remove **Status**, **Andromeda Status**, and 
 
 Press **U → Character** or type `/rp` or `/rpname`. Enter a name and optional titles in one editor. For **Captain Vaelith of Dawn**, use **Captain** as the prefix and **of Dawn** as the suffix. You can change either title later without changing the name used for lookups.
 
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/character-editor.webp" alt="Character editor with a three-color gradient and optional titles" decoding="async" style="width: min(100%, 960px);">
+</p>
+
 Enter two to eight comma-separated hex colors such as `#DC143C, #FFB84E, #C5AAFF` to preview a gradient. Apply it to the name or paste preformatted text using `&#RRGGBB` codes from a generator such as [Birdflop](https://birdflop.com/resources/rgb/). Use `/rp reset` to clear the name and titles.
 
 On servers with introductions enabled, stand within five blocks and use `/rp introduce Alex` to reveal your character to Alex. The other player can introduce themselves separately. In anonymous mode, introductions are disabled and other players see a stranger ID. These are roleplay display options. Account names, skins and signed message identities may still be visible to clients and other mods.
@@ -81,6 +85,10 @@ For a smooth gradient, enter **Vaelith** in the editor, enter the color stops, c
 ## Proximity text chat
 
 Hold **Y**, point at a channel and release. Tap **Y** to cycle, use **Esc** to cancel, or type `/rpchat` to click a choice. Your selection changes how far **your** messages travel. You can still hear anyone whose range reaches you.
+
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/chat-wheel.webp" alt="Text chat wheel with Speak selected at 15 meters" decoding="async" style="width: min(100%, 960px);">
+</p>
 
 | Channel | Reach | Command |
 | --- | --- | --- |
@@ -110,8 +118,6 @@ Choose **Permanent** or cycle through **5, 15, 30 and 60 minutes** before clicki
 
 Operators can enable **four custom slots** and choose a name and color for each. **Automatic AFK** is off by default. When enabled, inactivity shows Busy / AFK until you return. A temporary timer keeps running while you’re away.
 
-Under **Configure → Accessibility**, choose small, standard or large Tab badges and optional outlines. **Colorblind mode** takes priority and assigns a distinct shape to each slot.
-
 Press **U** by default (rebindable) to open the status screen. Your selection appears beside your name in the **Tab player list**.
 
 | Status | Default badge | Colorblind shape |
@@ -129,34 +135,23 @@ Permanent selections persist across server restarts. Out of Character is the def
 
 The **No Sleep** toggle excludes you from the players required to skip the night, respecting the server’s sleeping percentage rule.
 
-## Colorblind-friendly indicators
+### Colorblind mode and labels
+
+Enable **Colorblind mode** on the status screen to use the shapes above. In **Configure → Accessibility**, you can also turn on **Show status labels** to add each status name in Tab. Labels work with either badge style.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/colorblind-menu.webp" alt="Status menu with a different shape for each status" decoding="async" style="width: min(100%, 960px);">
-</p>
-Enable **Colorblind mode** on the U screen or through **Configure → Accessibility**. Each status gets a distinct shape, so color is not the only way to identify it.
-
-**Show status labels** adds a gray status name beside players in Tab. It works independently of colorblind mode and is off by default.
-
-These display preferences apply immediately, save locally, and are available to every player. They do not change other players’ settings.
-
-<p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/tab-accessibility-comparison.webp" alt="Standard and colorblind Tab indicator comparison" decoding="async" style="width: min(100%, 750px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/colorblind-menu.webp" alt="Open to RP marked with a plus sign in colorblind mode" decoding="async" style="width: min(100%, 960px);">
 </p>
 
-*Three original Minecraft screenshots shown in the comparison above: standard indicators, an Out of Character outline, and an Open to RP plus shape. Both colorblind examples show optional status labels.*
-
-Unedited in-game captures: [Standard indicators](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/tab-standard-original.webp) · [Colorblind: Out of Character](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/tab-colorblind-ooc-original.webp) · [Colorblind: Open to RP](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/tab-colorblind-open-rp-original.webp)
+With colorblind mode off, choose small, standard or large badges and optional outlines. These preferences save locally in `config/roleplay_status/accessibility.json` and only affect your view.
 
 ## Nearby dice rolls
 
-Alex needs to beat a difficulty of 12. Type `/roll 2d6+2 Pick the lock`. If the dice land on 4 and 6, the total is **12**. The reason appears alongside the result. A negative modifier works too, as in `/roll d20-2 Climb in armor`.
+Alex needs a 12 or higher. Type `/roll 2d6+2 Pick the lock`. If the dice land on 4 and 6, the total is **12**. The optional reason appears alongside the result. A negative modifier works too, as in `/roll d20-2 Climb in armor`.
 
 Use `/roll adv+3 Perception` to keep the higher of two d20s and add three, or `/roll dis Stealth` to keep the lower one.
 
 **Reduced motion** shows the result without spinning. Set the display time to 2–10 seconds under **Configure → Accessibility**. Turning the panel off leaves chat and history available.
-
-Add an optional reason after the dice expression.
 
 | Command | What it does |
 | --- | --- |
@@ -179,7 +174,7 @@ Choose **Configure → Accessibility → Dice color** to customize the pixel-art
 Open **U → Roll history** (**Rolls** on narrow screens) to search the last 30 rolls you received. Disconnecting clears the list.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/roll-history.webp" alt="Searchable Minecraft roll history showing advantage, disadvantage and regular rolls" decoding="async" style="width: min(100%, 960px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/recent-rolls.webp" alt="Searchable Minecraft roll history showing advantage, disadvantage and regular rolls" decoding="async" style="width: min(100%, 960px);">
 </p>
 
 ## Move and resize the dice panel
@@ -194,45 +189,47 @@ fits within your screen. This does not change chat results or anyone else's HUD.
 
 ## Share a meeting point
 
-Press **Right Alt** or open **U → Waypoints**. Search your saved Xaero points by name or dimension and select one. Click **Players**, select up to 16 people, then **Use selected players → Share privately**. Leave the names empty for **Share nearby**.
+Press **Right Alt** or choose **U → Waypoints**. Search by name or dimension and pick a saved Xaero waypoint.
+
+- **Share privately** with up to 16 players. Open **Players**, select their names, then click **Use selected players** and **Share privately**.
+- **Share nearby** with everyone in range. Leave the player names blank and click **Share nearby**.
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/waypoint-picker.webp" alt="Selecting Lantern Gate, choosing MapKeeper and preparing a private share in Minecraft" decoding="async" style="width: min(100%, 960px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/waypoint-sharing.webp" alt="Selecting Lantern Gate, choosing MapKeeper and preparing a private share in Minecraft" decoding="async" style="width: min(100%, 960px);">
 </p>
 
-[Open the waypoint screen at full resolution](https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/waypoint-private.webp)
+### Waypoint commands
 
-| Send | Example |
-| --- | --- |
-| Saved point to friends | `/rpwaypoint share "Lantern Gate" "minecraft:overworld" Alex Sam` |
-| Saved point to nearby players | `/rpwaypoint nearby "Lantern Gate" "minecraft:overworld"` |
-| Specific coordinates to friends | `/rpwaypoint shareat "Portal" "minecraft:the_nether" 120 64 -30 Alex Sam` |
-| Specific coordinates to nearby players | `/rpwaypoint nearbyat "Bridge" "minecraft:overworld" 120 64 -30` |
-| Your current position | `/rpwaypoint nearby Lantern Gate` or `/rpwaypoint share Alex Lantern Gate` |
+Choose the command by **what you’re sharing** and **who should see it**. Use online account names. For a saved point, select its name and dimension with **Tab**. For your current position, type a plain label.
 
-### Share without a saved waypoint
+| Location | Send to | Example |
+| --- | --- | --- |
+| Current position | Alex | `/rpwaypoint share Alex Camp` |
+| Current position | Nearby | `/rpwaypoint nearby Camp` |
+| Saved point | Alex and Sam | `/rpwaypoint share "Lantern Gate" "minecraft:overworld" Alex Sam` |
+| Saved point | Nearby | `/rpwaypoint nearby "Lantern Gate" "minecraft:overworld"` |
+| Coordinates | Alex | `/rpwaypoint shareat Alex 120 64 -30 Camp` |
+| Relative coordinates | Nearby | `/rpwaypoint nearbyat ~ ~ ~5 Lookout` |
+| Nether portal | Alex and Sam | `/rpwaypoint shareat "Portal" "minecraft:the_nether" 12 65 -8 Alex Sam` |
+| Overworld bridge | Nearby | `/rpwaypoint nearbyat "Bridge" "minecraft:overworld" 120 64 -30` |
 
-| What you type | Who receives it |
-| --- | --- |
-| `/rpwaypoint share "Alex Sam" Camp` | Alex and Sam get your current position. Quote the group when names come first. |
-| `/rpwaypoint shareat Alex 120 64 -30 Camp` | Alex gets a point in your current dimension. |
-| `/rpwaypoint shareat Alex in minecraft:the_nether 12 65 -8 Exit` | Alex gets a Nether point even if you’re in the Overworld. |
-| `/rpwaypoint nearbyat ~ ~ ~5 Lookout` | Nearby players get a point five blocks along positive Z from you. |
-| `/rpwaypoint nearbyat in minecraft:overworld 120 64 -30 Camp` | Nearby players get an Overworld point. |
+When the players come first, quote the group as in `/rpwaypoint share "Alex Sam" Camp`. You can also put the dimension after `in`, as in `/rpwaypoint shareat Alex in minecraft:the_nether 12 65 -8 Exit` or `/rpwaypoint nearbyat in minecraft:overworld 120 64 -30 Camp`.
 
-Use online account names. Keep the point name to 1–48 characters without colons or formatting codes. If the server restricts sharing to your current position, use `/rpwaypoint nearby Camp` or `/rpwaypoint share Alex Camp`.
+Use 1–48 characters for the label without colons or formatting codes. If the server only allows your current location, use the first two rows.
 
 ### Tab completion
 
 <p align="center" style="text-align: center;">
-<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/f8ad27b54913e2898c53d83d8959d93b7072666b/docs/media/waypoint-completion.webp" alt="Tab suggests saved waypoint names, matching dimensions and online recipients" decoding="async" style="width: min(100%, 960px);">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/roleplay-status/main/docs/media/waypoint-suggestions.webp" alt="Tab suggests saved waypoint names, matching dimensions and online recipients" decoding="async" style="width: min(100%, 960px);">
 </p>
 
-Press **Tab** after the subcommand to find a waypoint. Press Space and Tab for the dimension, then repeat for each private recipient. Keep the quotes around the point and dimension. The two coordinate forms also accept a new name. Use `~ ~ ~` for your position.
+Type `/rpwaypoint share`, add a space and press **Tab**. Pick a saved point, then use **Space → Tab** to choose its dimension and each recipient. Keep the quotes Minecraft inserts. For `nearby`, stop after the dimension.
+
+Coordinates can be relative. For example, `~ ~ ~5` places the point five blocks along positive Z from where you stand.
 
 **Nearby** means other players within **5 blocks of you** in your dimension, even if the point is elsewhere. Operators can adjust the radius from 1 to 256 blocks and the three-second cooldown. Saved and explicit positions require **Allow sharing other coordinates**, enabled in new configs.
 
-Only the recipients get the coordinates and dimension in chat. You get a delivery count. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. Existing player-first commands, quoted groups and `/rpwaypoint saved Alex "Lantern Gate"` still work.
+Only the recipients get the coordinates and dimension in chat. You get a delivery count. Xaero’s Minimap adds saved points and imports in the Overworld, Nether and End. The shortcut `/rpwaypoint saved Alex "Lantern Gate"` still works.
 
 ## Configure
 
