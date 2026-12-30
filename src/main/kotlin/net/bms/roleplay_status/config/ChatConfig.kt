@@ -19,7 +19,28 @@ import net.minecraft.resources.ResourceLocation
 class ChatConfig : Config(ResourceLocation.fromNamespaceAndPath(RoleplayStatus.MOD_ID, "chat")) {
     @Translatable.Name("Character names")
     var characters = Characters()
+    enum class Access { EVERYONE, OPERATORS, PERMISSION, DISABLED }
+
     class Characters : ConfigSection() {
+        @Translatable.Name("Custom character names")
+        @Translatable.Desc("Permission mode uses roleplay_status.name. Without LuckPerms, only level 2 operators qualify.")
+        var names = ValidatedEnum(Access.EVERYONE)
+        @Translatable.Name("Name colors")
+        @Translatable.Desc("Permission node: roleplay_status.name.color")
+        var colors = ValidatedEnum(Access.OPERATORS)
+        @Translatable.Name("Gradients and multiple colors")
+        @Translatable.Desc("Also requires color access for the field. Permission node: roleplay_status.name.gradient")
+        var gradients = ValidatedEnum(Access.OPERATORS)
+        @Translatable.Name("Prefix colors")
+        @Translatable.Desc("Permission node: roleplay_status.prefix.color")
+        var prefixColors = ValidatedEnum(Access.OPERATORS)
+        @Translatable.Name("Suffix colors")
+        @Translatable.Desc("Permission node: roleplay_status.suffix.color")
+        var suffixColors = ValidatedEnum(Access.OPERATORS)
+        @Translatable.Name("Text formatting")
+        @Translatable.Desc("Bold, italic, underline and strikethrough. Permission node: roleplay_status.name.formatting")
+        var formatting = ValidatedEnum(Access.OPERATORS)
+
         @Translatable.Name("Allow prefixes")
         var prefixes = ValidatedBoolean(true)
         @Translatable.Name("Allow suffixes")

@@ -48,6 +48,7 @@ subprojects {
     }
 
     dependencies {
+        add("compileOnly", "net.luckperms:api:5.4")
         add("compileOnly", "io.github.llamalad7:mixinextras-common:0.5.5")
         add("testImplementation", platform("org.junit:junit-bom:5.14.0"))
         add("testImplementation", "org.junit.jupiter:junit-jupiter")

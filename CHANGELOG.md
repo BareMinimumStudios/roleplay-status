@@ -4,6 +4,16 @@ This file records notable changes to Roleplay Status & Essentials. The format fo
 
 ## [Unreleased]
 
+## [2.1.1+1.21.1] - 2026-12-30
+
+### Added
+
+- Configure custom character names, name colors, gradients, prefix and suffix colors, and text styles in Fzzy Config. Optionally grant individual permissions through LuckPerms.
+
+### Changed
+
+- Colors, gradients and formatting now require operator level 2 by default. Restricted styles disappear without deleting saved formatting. Server checks apply to both commands and editor saves.
+
 ## [2.1.0+1.21.1] - 2026-12-30
 
 ### Added

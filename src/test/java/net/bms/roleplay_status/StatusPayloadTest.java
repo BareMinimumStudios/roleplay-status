@@ -9,6 +9,19 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StatusPayloadTest {
+    @Test void editorReceivesOnlyItsOwnAccessFlags() {
+        var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            var codec = StatusPayloads.INSTANCE.getNAME_CODEC();
+            for (int access = 0; access < 64; access++) {
+                var name = new StatusPayloads.Name(UUID.randomUUID(), "Bob", true, "Sir", "", access);
+                codec.encode(buf, name);
+                assertEquals(name, codec.decode(buf));
+                assertEquals(0, buf.readableBytes());
+            }
+        } finally { buf.release(); }
+    }
+
     @Test void roundTripsChatWheelSelection() {
         var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {

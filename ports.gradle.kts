@@ -128,6 +128,7 @@ kotlin {
     jvmToolchain(jdk)
     sourceSets.named("main") { kotlin.setSrcDirs(emptyList<String>()) }
     for (loader in listOf("fabric", other)) {
+        dependencies.add(project.sourceSets.getByName("$loader$suffix").compileOnlyConfigurationName, "net.luckperms:api:5.4")
         val dirs = listOf("common", loader).flatMap { part -> listOf(generated.map { it.dir(part) }, "ports/"+(if (modern) "modern" else "legacy")+"/"+part) }
         sourceSets.named("$loader$suffix") { kotlin.setSrcDirs(dirs) }
         project.sourceSets.named("$loader$suffix") { java.setSrcDirs(dirs) }

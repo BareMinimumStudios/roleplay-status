@@ -36,30 +36,38 @@ object Identities {
     private val config get() = RoleplayStatus.CHAT.characters
     private val masked get() = config.anonymous.get() || config.introductions.get()
     @JvmStatic fun isMasked() = masked
+    private val access = mutableMapOf<UUID, Int>()
     private val viewers = mutableMapOf<UUID, Boolean>()
     private var lastSettings = emptyList<Boolean>()
     private fun mask(p: ServerPlayer) = "Stranger #" + entry(p).code
     private fun reveal(p: ServerPlayer, viewer: ServerPlayer) = !masked || viewer === p || viewer.hasPermissions(2) ||
         (!config.anonymous.get() && viewer.uuid in entry(p).known)
 
-    private fun visible(p: ServerPlayer) = entry(p).let {
-        NameFormat.full(it.raw, if (config.prefixes.get()) it.prefix else "", if (config.suffixes.get()) it.suffix else "")
+    private fun filtered(p: ServerPlayer, rights: Int): StatusPayloads.Name {
+        val record = entry(p)
+        return StatusPayloads.Name(p.uuid, NameFormat.filter(record.raw, rights, NameAccess.COLOR),
+            prefix = if (config.prefixes.get()) NameFormat.filter(record.prefix, rights, NameAccess.PREFIX) else "",
+            suffix = if (config.suffixes.get()) NameFormat.filter(record.suffix, rights, NameAccess.SUFFIX) else "")
     }
+
+    private val labels = mutableMapOf<UUID, StatusPayloads.Name>()
+    private fun visible(p: ServerPlayer) = labels[p.uuid]?.let { NameFormat.full(it.raw, it.prefix, it.suffix) }
 
     fun join(p: ServerPlayer) {
         store(p).rememberAccount(p.uuid, p.gameProfile.name)
+        val rights = NameAccess.resolve(p)
+        access[p.uuid] = rights
+        labels[p.uuid] = filtered(p, rights)
         val display = if (masked) Component.literal(mask(p)) else visible(p)
         if (display == null) active.remove(p.uuid) else active[p.uuid] = display
     }
 
-    fun leave(id: UUID) { active.remove(id); changes.remove(id); viewers.remove(id) }
-    fun clear() { active.clear(); changes.clear(); viewers.clear(); lastSettings = emptyList() }
+    fun leave(id: UUID) { labels.remove(id); access.remove(id); active.remove(id); changes.remove(id); viewers.remove(id) }
+    fun clear() { labels.clear(); access.clear(); active.clear(); changes.clear(); viewers.clear(); lastSettings = emptyList() }
 
     fun packet(p: ServerPlayer, viewer: ServerPlayer): StatusPayloads.Name {
-        val record = entry(p)
         if (!reveal(p, viewer)) return StatusPayloads.Name(p.uuid, mask(p))
-        return StatusPayloads.Name(p.uuid, record.raw, false, if (config.prefixes.get()) record.prefix else "",
-            if (config.suffixes.get()) record.suffix else "")
+        return labels[p.uuid] ?: filtered(p, NameAccess.resolve(p))
     }
 
     fun refresh(p: ServerPlayer) {
@@ -76,6 +84,7 @@ object Identities {
             all.forEach(::refresh)
         }
         for (p in all) {
+            if (access[p.uuid] != NameAccess.resolve(p)) refresh(p)
             val staff = p.hasPermissions(2)
             if (viewers.put(p.uuid, staff)?.let { it != staff } == true && ServerStatuses.subscribed(p.uuid))
                 all.forEach { ServerStatuses.send(p, packet(it, p)) }
@@ -110,19 +119,31 @@ object Identities {
             NameFormat.parse(value)?.string?.let { it.codePointCount(0, it.length) <= config.titleLength.get() } == true
         if (!titleOk(prefix, config.prefixes.get()) || !titleOk(suffix, config.suffixes.get()) ||
             (raw.isEmpty() && (prefix.isNotEmpty() || suffix.isNotEmpty()))) return error("Invalid or disabled title.")
+        val rights = NameAccess.resolve(p)
+        if (raw.isNotEmpty() && rights == 0) return error("Custom character names are disabled for you.")
+        if (NameFormat.filter(raw, rights, NameAccess.COLOR) != raw ||
+            NameFormat.filter(prefix, rights, NameAccess.PREFIX) != prefix ||
+            NameFormat.filter(suffix, rights, NameAccess.SUFFIX) != suffix)
+            return error("Check your name and titles. Use only permitted colors and formatting.")
         val name = NameFormat.parse(raw)
         val conflict = name != null && p.server.playerList.players.any {
             it.uuid != p.uuid && NameFormat.key(it.gameProfile.name) == NameFormat.key(name.string)
         }
         try {
-            if (conflict || !store(p).rename(p.uuid, raw, prefix, suffix))
+            // Editing a different field must not discard temporarily hidden styles.
+            val record = entry(p)
+            val shown = filtered(p, rights)
+            fun keep(input: String, previous: String, saved: String) =
+                if (raw.isNotEmpty() && input == previous) saved else input
+            if (conflict || !store(p).rename(p.uuid, keep(raw, shown.raw, record.raw),
+                    keep(prefix, shown.prefix, record.prefix), keep(suffix, shown.suffix, record.suffix)))
                 return error("Name unavailable. Use a unique name with 1–32 visible characters.")
         } catch (e: IOException) {
             RoleplayStatus.LOGGER.error("Identity save failed", e)
             return error("Could not save your changes. Your previous name is unchanged.")
         }
         refresh(p)
-        val display = entry(p).display
+        val display = visible(p)
         p.sendSystemMessage(Component.literal("Identity #" + entry(p).code + " · ").append(display ?: p.name))
         if (gui) GuardianAudit.edited(p, display?.string)
         RoleplayStatus.LOGGER.info("Roleplay name for {} ({}) changed to {}", p.gameProfile.name, p.uuid, display?.string ?: "(reset)")
@@ -130,7 +151,12 @@ object Identities {
     }
 
     private fun open(p: ServerPlayer): Int {
-        ServerStatuses.send(p, packet(p, p).copy(open = true))
+        val rights = NameAccess.resolve(p)
+        if (rights == 0) {
+            p.sendSystemMessage(Component.literal("Custom character names are disabled for you."))
+            return 0
+        }
+        ServerStatuses.send(p, filtered(p, rights).copy(open = true, access = rights))
         return 1
     }
 
@@ -139,7 +165,7 @@ object Identities {
         for (part in listOf("set", "prefix", "suffix")) {
             root.then(Commands.literal(part).then(Commands.argument("value", StringArgumentType.greedyString()).executes {
                 val p = it.source.playerOrException
-                val old = packet(p, p)
+                val old = filtered(p, NameAccess.resolve(p))
                 val value = StringArgumentType.getString(it, "value")
                 when (part) {
                     "prefix" -> update(p, old.raw, if (value == "-") "" else value, old.suffix)
@@ -157,7 +183,7 @@ object Identities {
                 return@executes 0
             }
             if (!config.introductions.get() || config.anonymous.get() || viewer === p ||
-                viewer.level() !== p.level() || p.distanceToSqr(viewer) > 25.0 || entry(p).display == null) {
+                viewer.level() !== p.level() || p.distanceToSqr(viewer) > 25.0 || visible(p) == null) {
                 it.source.sendFailure(Component.literal("Set a name and stand within 5m. Introductions must be enabled and anonymous mode off."))
                 return@executes 0
             }

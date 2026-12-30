@@ -1,6 +1,7 @@
 package net.bms.roleplay_status.client
 
 import net.bms.roleplay_status.RoleplayStatus
+import net.bms.roleplay_status.identity.NameAccess
 import net.bms.roleplay_status.identity.NameFormat
 import net.bms.roleplay_status.identity.Gradient
 import net.bms.roleplay_status.network.StatusPayloads
@@ -12,6 +13,8 @@ import net.minecraft.network.chat.Component
 import java.util.UUID
 
 class NameEditor(packet: StatusPayloads.Name) : Screen(Component.literal("Character")) {
+    private val rights = packet.access
+    private val gradients = rights and NameAccess.COLOR != 0 && rights and NameAccess.GRADIENT != 0
     private var raw = packet.raw
     private var prefix = packet.prefix
     private var suffix = packet.suffix
@@ -47,6 +50,8 @@ class NameEditor(packet: StatusPayloads.Name) : Screen(Component.literal("Charac
                 gradient.value = ""
             }
         })
+        gradient.visible = gradients
+        apply.visible = gradients
         val save = addRenderableWidget(MenuButton(x+half+6, y+64, half, 21, Component.literal("Save"), primary = true) {
             submit(StatusPayloads.EditName(if (stops.isBlank()) raw else Gradient.apply(raw, stops) ?: return@MenuButton, prefix, suffix))
             onClose()
@@ -62,7 +67,10 @@ class NameEditor(packet: StatusPayloads.Name) : Screen(Component.literal("Charac
             fun valid(value: String) = value.isEmpty() || NameFormat.parse(value)?.string?.let {
                 it.codePointCount(0, it.length) <= config.titleLength.get()
             } == true
-            preview = if (valid(prefix) && valid(suffix) && (generated != null || stops.isBlank()))
+            val allowed = NameFormat.filter(raw, rights, NameAccess.COLOR) == raw &&
+                NameFormat.filter(prefix, rights, NameAccess.PREFIX) == prefix &&
+                NameFormat.filter(suffix, rights, NameAccess.SUFFIX) == suffix
+            preview = if (allowed && valid(prefix) && valid(suffix) && (generated != null || stops.isBlank()))
                 NameFormat.full(generated ?: raw, prefix, suffix) else null
             save.active = preview != null
         }
@@ -88,8 +96,14 @@ class NameEditor(packet: StatusPayloads.Name) : Screen(Component.literal("Charac
         g.drawString(font, "Character name", x, y-80, MenuStyle.MUTED, false)
         g.drawString(font, if (config.prefixes.get()) "Prefix (optional)" else "Prefix disabled", x, y-46, MenuStyle.MUTED, false)
         g.drawString(font, if (config.suffixes.get()) "Suffix (optional)" else "Suffix disabled", x+(w+6)/2, y-46, MenuStyle.MUTED, false)
-        g.drawString(font, "Gradient (2–8 hex colors, comma separated)", x, y-12, MenuStyle.MUTED, false)
-        val text = preview ?: Component.literal(if (raw.isEmpty()) "Enter a name" else "Check name, titles and hex colors")
+        if (gradients) {
+            g.drawString(font, "Gradient (2–8 hex colors, comma separated)", x, y-12, MenuStyle.MUTED, false)
+        } else {
+            val hint = if (rights and NameAccess.COLOR != 0) "Single name color" else "Plain name color"
+            g.drawString(font, hint + if (rights and NameAccess.FORMAT != 0) "  ·  Styles allowed" else "  ·  No styles",
+                x, y, MenuStyle.MUTED, false)
+        }
+        val text = preview ?: Component.literal(if (raw.isEmpty()) "Enter a name" else "Check text and allowed styles")
         val scale = minOf(1f, (w-12).toFloat()/font.width(text).coerceAtLeast(1))
         g.pose().pushPose()
         g.pose().translate(width/2f, y+37f, 0f)

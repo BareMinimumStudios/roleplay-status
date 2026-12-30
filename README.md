@@ -42,11 +42,30 @@ Press **U → Character** or type `/rp` or `/rpname`. Enter a name and optional 
 <img src="docs/media/character-editor.webp" alt="Character editor with a three-color gradient and optional titles" width="960">
 </p>
 
+**Plain names are available to everyone by default.** Only level 2+ operators can use colors, gradients and styles unless your server changes the permissions. The editor shows the gradient controls only when you can use them.
+
 Enter two to eight comma-separated hex colors such as `#DC143C, #FFB84E, #C5AAFF` to preview a gradient. Apply it to the name or paste preformatted text using `&#RRGGBB` codes from a generator such as [Birdflop](https://birdflop.com/resources/rgb/). Use `/rp reset` to clear the name and titles.
 
 On servers with introductions enabled, stand within five blocks and use `/rp introduce Alex` to reveal your character to Alex. The other player can introduce themselves separately. In anonymous mode, introductions are disabled and other players see a stranger ID. These are roleplay display options. Account names, skins and signed message identities may still be visible to clients and other mods.
 
 Names can have 1–32 visible characters and up to 1,024 characters including formatting in the editor. The server saves your name and six-character ID per world. Remnant is bundled for offline lookups.
+
+### Character permissions
+
+Open **U → Configure → Proximity chat → Character names** in Fzzy Config. Choose **Everyone**, **Operators**, **Permission** or **Disabled** for each setting. Permission mode checks LuckPerms on the server. If LuckPerms is absent or a node is unset, level 2+ operators have access. An explicit denial overrides that fallback.
+
+| Setting | Default | LuckPerms node |
+| --- | --- | --- |
+| Custom character names | Everyone | `roleplay_status.name` |
+| Name colors | Operators | `roleplay_status.name.color` |
+| Gradients and multiple colors | Operators | `roleplay_status.name.gradient` |
+| Prefix colors | Operators | `roleplay_status.prefix.color` |
+| Suffix colors | Operators | `roleplay_status.suffix.color` |
+| Text formatting | Operators | `roleplay_status.name.formatting` |
+
+For example, to give the `artist` group colored names, set **Name colors** to **Permission** and run `/lp group artist permission set roleplay_status.name.color true`. For gradients, also set **Gradients and multiple colors** to **Permission** and grant `roleplay_status.name.gradient`. Multiple color codes require both gradient access and color access for that field.
+
+Formatting supports bold `&l`, italic `&o`, underline `&n`, strikethrough `&m` and reset `&r`. The server checks commands and editor saves. When you lose access, restricted styles disappear but stay saved. Regaining access restores them unless you replaced or reset that field. Reopen the editor after a permission change.
 
 ### Change your character from chat
 
@@ -229,7 +248,7 @@ Install the **same Minecraft version and loader** on your server and each client
 - **Forge and NeoForge** use the corresponding Kotlin for Forge build shown above.
 - **All loaders** require Fzzy Config 0.7.7 for your game and loader. Use the 26.3 fix3 build on 26.3, the 26.4 build for both 26.4 and 26.4.1, and the 1.21 fix1 build on NeoForge 1.21.1.
 
-For example, a Forge server running 1.20.1 needs `roleplay-status-forge-2.1.0+1.20.1.jar`. Back up your world before changing game versions. A backport does not make newer Minecraft saves safe to downgrade.
+For example, a Forge server running 1.20.1 needs `roleplay-status-forge-2.1.1+1.20.1.jar`. Back up your world before changing game versions. A backport does not make newer Minecraft saves safe to downgrade.
 
 **Remove Status, older Roleplay Status, and Andromeda Status JARs before upgrading.** Version 2 replaces the addon with its own implementation. Keep `config/roleplay_status/statuses.json`; existing labels and colors retain their format. Legacy Andromeda labels and colors are imported when no new config exists, leaving the original file intact.
 

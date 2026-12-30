@@ -1,11 +1,48 @@
 package net.bms.roleplay_status;
 
 import net.bms.roleplay_status.identity.NameFormat;
+import static net.bms.roleplay_status.identity.NameAccess.*;
 import net.bms.roleplay_status.identity.Gradient;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NameFormatTest {
+    @Test void limitsEachFieldAndRestoresSavedCodes() {
+        var f = NameFormat.INSTANCE;
+        for (String saved : new String[]{"&6Bob", "&#FF8800Bob", "<#FF8800>Bob", "&x&F&F&8&8&0&0Bob"}) {
+            assertEquals("", f.filter(saved, 0, COLOR));
+            assertEquals("Bob", f.filter(saved, NAME, COLOR));
+            assertEquals("Bob", f.filter(saved, NAME | COLOR, PREFIX));
+            assertEquals("Bob", f.filter(saved, NAME | PREFIX, SUFFIX));
+            assertEquals(saved, f.filter(saved, NAME | PREFIX, PREFIX));
+            assertEquals(saved, f.filter(saved, NAME | SUFFIX, SUFFIX));
+            assertEquals(saved, f.filter(saved, NAME | COLOR, COLOR));
+        }
+    }
+
+    @Test void mixedColorSyntaxStillRequiresGradientAndFieldPermission() {
+        var f = NameFormat.INSTANCE;
+        String saved = "&6B&r<#ff8800>o&#ABCDEFb";
+        assertEquals("Bob", f.filter(saved, NAME | COLOR, COLOR));
+        assertEquals("Bob", f.filter(saved, NAME | GRADIENT, COLOR));
+        assertEquals(saved, f.filter(saved, NAME | GRADIENT | COLOR, COLOR));
+        assertEquals("Bob", f.filter(saved, NAME | PREFIX, PREFIX));
+        assertEquals(saved, f.filter(saved, NAME | GRADIENT | PREFIX, PREFIX));
+    }
+
+    @Test void stylesAreIndependentAndResetWithoutChangingVisibleName() {
+        var f = NameFormat.INSTANCE;
+        String saved = "&l&o&n&m&6B&rob";
+        assertEquals("Bob", f.filter(saved, NAME, COLOR));
+        assertEquals("&6B&rob", f.filter(saved, NAME | COLOR, COLOR));
+        assertEquals("&l&o&n&mB&rob", f.filter(saved, NAME | FORMAT, COLOR));
+        var runs = f.parse(saved).getSiblings();
+        var style = runs.get(0).getStyle();
+        assertTrue(style.isBold() && style.isItalic() && style.isUnderlined() && style.isStrikethrough());
+        assertFalse(runs.get(1).getStyle().isBold());
+        assertNull(runs.get(1).getStyle().getColor());
+    }
+
     @Test void interpolatesColorStopsAndRejectsBadInput() {
         assertEquals("&#ff0000A&#00ff00B&#0000ffC", Gradient.INSTANCE.apply("ABC", "#ff0000,00ff00, #0000ff"));
         assertEquals("&#000000A&#808080B&#ffffffC", Gradient.INSTANCE.apply("ABC", "000000,ffffff"));

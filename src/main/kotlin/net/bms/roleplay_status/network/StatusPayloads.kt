@@ -12,12 +12,17 @@ object StatusPayloads {
     data class EditName(val raw: String, val prefix: String = "", val suffix: String = "") : CustomPacketPayload { override fun type() = EDIT_NAME }
     val EDIT_NAME = type<EditName>("edit_name")
     val EDIT_NAME_CODEC = codec({ EditName(it.readUtf(1024), it.readUtf(512), it.readUtf(512)) }, { buf, value -> buf.writeUtf(value.raw, 1024).writeUtf(value.prefix, 512).writeUtf(value.suffix, 512) })
-    data class Name(val id: UUID, val raw: String, val open: Boolean = false, val prefix: String = "", val suffix: String = "") : CustomPacketPayload { override fun type() = NAME }
+    data class Name(val id: UUID, val raw: String, val open: Boolean = false, val prefix: String = "", val suffix: String = "", val access: Int = 0) : CustomPacketPayload { override fun type() = NAME }
     val NAME = type<Name>("name")
-    val NAME_CODEC = codec({ Name(it.readUUID(), it.readUtf(1024), it.readBoolean(), it.readUtf(512), it.readUtf(512)) }, { buf, value ->
+    val NAME_CODEC = codec({ buf ->
+        val id = buf.readUUID()
+        val raw = buf.readUtf(1024)
+        val flags = buf.readUnsignedByte().toInt()
+        Name(id, raw, flags and 1 != 0, buf.readUtf(512), buf.readUtf(512), flags ushr 1)
+    }, { buf, value ->
         buf.writeUUID(value.id)
         buf.writeUtf(value.raw, 1024)
-        buf.writeBoolean(value.open)
+        buf.writeByte(if (value.open) (value.access shl 1) or 1 else 0)
         buf.writeUtf(value.prefix, 512)
         buf.writeUtf(value.suffix, 512)
     })
